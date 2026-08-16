@@ -3,18 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { PERMISSIONS } from "../lib/auth/permissions";
-
-let failures = 0;
-
-function check(name: string, fn: () => void) {
-  try {
-    fn();
-    console.log(`PASS  ${name}`);
-  } catch (err) {
-    failures += 1;
-    console.log(`FAIL  ${name} — ${(err as Error).message}`);
-  }
-}
+import { check, finish } from "./harness";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const migrationsDir = path.resolve(here, "../../../supabase/migrations");
@@ -111,8 +100,4 @@ check("each extraction review permission is mapped to at least one role", () => 
   }
 });
 
-if (failures > 0) {
-  console.log(`\n${failures} test(s) failed.`);
-  process.exit(1);
-}
-console.log("\nAll permission-consistency tests passed.");
+finish("All permission-consistency tests passed.");

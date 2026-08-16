@@ -1,7 +1,7 @@
-import { SemanticStatusBadge, type SemanticStateKey } from "@noor/ui";
+import { createStatusBadge, type StatusDisplay } from "@/lib/ui/status-badge";
 import type { DocumentEmbeddingRunStatus } from "@/lib/embeddings/queries";
 
-const DOCUMENT_EMBEDDING_RUN_STATUS_DISPLAY: Record<DocumentEmbeddingRunStatus, { state: SemanticStateKey; label: string }> = {
+const DOCUMENT_EMBEDDING_RUN_STATUS_DISPLAY: Record<DocumentEmbeddingRunStatus, StatusDisplay> = {
   created: { state: "informational", label: "Created" },
   queued: { state: "queued", label: "Queued" },
   processing: { state: "processing", label: "Processing" },
@@ -16,7 +16,4 @@ const DOCUMENT_EMBEDDING_RUN_STATUS_DISPLAY: Record<DocumentEmbeddingRunStatus, 
   reused: { state: "informational", label: "Reused" },
 };
 
-export function DocumentEmbeddingRunStatusBadge({ status, className }: { status: DocumentEmbeddingRunStatus; className?: string }) {
-  const display = DOCUMENT_EMBEDDING_RUN_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const DocumentEmbeddingRunStatusBadge = createStatusBadge(DOCUMENT_EMBEDDING_RUN_STATUS_DISPLAY);

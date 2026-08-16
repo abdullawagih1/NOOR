@@ -1,4 +1,10 @@
-import { SemanticStatusBadge, type SemanticStateKey } from "@noor/ui";
+import {
+  FINDING_SEVERITY_DISPLAY,
+  FINDING_STATUS_DISPLAY,
+  createSeverityBadge,
+  createStatusBadge,
+  type StatusDisplay,
+} from "@/lib/ui/status-badge";
 import type {
   ExtractionReviewStatus,
   ExtractionFindingSeverity,
@@ -7,7 +13,7 @@ import type {
   ExtractionFindingType,
 } from "@/lib/extraction-review/queries";
 
-const REVIEW_STATUS_DISPLAY: Record<ExtractionReviewStatus, { state: SemanticStateKey; label: string }> = {
+const REVIEW_STATUS_DISPLAY: Record<ExtractionReviewStatus, StatusDisplay> = {
   pending_review: { state: "inactive", label: "Pending Review" },
   in_review: { state: "processing", label: "In Review" },
   accepted: { state: "verified", label: "Accepted" },
@@ -18,37 +24,13 @@ const REVIEW_STATUS_DISPLAY: Record<ExtractionReviewStatus, { state: SemanticSta
   invalidated: { state: "withdrawn", label: "Invalidated" },
 };
 
-export function ExtractionReviewStatusBadge({ status, className }: { status: ExtractionReviewStatus; className?: string }) {
-  const display = REVIEW_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const ExtractionReviewStatusBadge = createStatusBadge(REVIEW_STATUS_DISPLAY);
 
-const FINDING_SEVERITY_DISPLAY: Record<ExtractionFindingSeverity, { state: SemanticStateKey; label: string }> = {
-  informational: { state: "informational", label: "Informational" },
-  minor: { state: "underReview", label: "Minor" },
-  major: { state: "warning", label: "Major" },
-  critical: { state: "critical", label: "Critical" },
-};
+export const ExtractionFindingSeverityBadge = createSeverityBadge<ExtractionFindingSeverity>(FINDING_SEVERITY_DISPLAY);
 
-export function ExtractionFindingSeverityBadge({ severity, className }: { severity: ExtractionFindingSeverity; className?: string }) {
-  const display = FINDING_SEVERITY_DISPLAY[severity];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const ExtractionFindingStatusBadge = createStatusBadge<ExtractionFindingStatus>(FINDING_STATUS_DISPLAY);
 
-const FINDING_STATUS_DISPLAY: Record<ExtractionFindingStatus, { state: SemanticStateKey; label: string }> = {
-  open: { state: "warning", label: "Open" },
-  acknowledged: { state: "underReview", label: "Acknowledged" },
-  resolved: { state: "verified", label: "Resolved" },
-  accepted_risk: { state: "informational", label: "Risk Accepted" },
-  dismissed: { state: "inactive", label: "Dismissed" },
-};
-
-export function ExtractionFindingStatusBadge({ status, className }: { status: ExtractionFindingStatus; className?: string }) {
-  const display = FINDING_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
-
-const PAGE_REVIEW_STATUS_DISPLAY: Record<ExtractionPageReviewStatus, { state: SemanticStateKey; label: string }> = {
+const PAGE_REVIEW_STATUS_DISPLAY: Record<ExtractionPageReviewStatus, StatusDisplay> = {
   unreviewed: { state: "inactive", label: "Unreviewed" },
   reviewed_clear: { state: "verified", label: "Reviewed — Clear" },
   reviewed_with_findings: { state: "warning", label: "Reviewed — Findings" },
@@ -56,10 +38,7 @@ const PAGE_REVIEW_STATUS_DISPLAY: Record<ExtractionPageReviewStatus, { state: Se
   reprocessing_candidate: { state: "underReview", label: "Reprocessing Candidate" },
 };
 
-export function ExtractionPageReviewStatusBadge({ status, className }: { status: ExtractionPageReviewStatus; className?: string }) {
-  const display = PAGE_REVIEW_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const ExtractionPageReviewStatusBadge = createStatusBadge(PAGE_REVIEW_STATUS_DISPLAY);
 
 export const FINDING_TYPE_LABELS: Record<ExtractionFindingType, string> = {
   missing_text: "Missing text",

@@ -8,14 +8,7 @@ import { requirePermission } from "@/lib/auth/context";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { toEmbeddingError } from "@/lib/embeddings/errors";
 import { createEmbeddingJobSchema, cancelEmbeddingRunSchema } from "@/lib/embeddings/schemas";
-
-function text(formData: FormData, key: string): string {
-  return String(formData.get(key) ?? "").trim();
-}
-
-function withError(path: string, message: string): never {
-  redirect(`${path}?error=${encodeURIComponent(message)}`);
-}
+import { text, withError } from "@/lib/forms/form-data";
 
 const QUEUE_PATH = "/quality/embeddings";
 function runDetailPath(runId: string): string {

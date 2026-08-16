@@ -18,6 +18,7 @@ import {
 } from "@/lib/documents/schemas";
 import { MAX_UPLOAD_SIZE_BYTES } from "@/lib/documents/config";
 import { computeFileFactsFromStream } from "@/lib/documents/streamVerification";
+import { text, withError } from "@/lib/forms/form-data";
 
 export interface UploadAuthorization {
   uploadSessionId: string;
@@ -201,13 +202,6 @@ export async function completeGuidelineUploadAction(uploadSessionId: string): Pr
     processingJobId: row.processing_job_id,
     duplicateOfDocumentId: row.duplicate_of_document_id,
   };
-}
-
-function text(formData: FormData, key: string): string {
-  return String(formData.get(key) ?? "").trim();
-}
-function withError(path: string, message: string): never {
-  redirect(`${path}?error=${encodeURIComponent(message)}`);
 }
 
 export async function cancelUploadSessionAction(formData: FormData): Promise<void> {

@@ -1,17 +1,6 @@
 import assert from "node:assert/strict";
 import { toExtractionReviewError } from "../lib/extraction-review/errors";
-
-let failures = 0;
-
-function check(name: string, fn: () => void) {
-  try {
-    fn();
-    console.log(`PASS  ${name}`);
-  } catch (err) {
-    failures += 1;
-    console.log(`FAIL  ${name} — ${(err as Error).message}`);
-  }
-}
+import { check, finish } from "./harness";
 
 check("maps a raw permission-denied error to a safe message", () => {
   const result = toExtractionReviewError({ code: "42501", message: "permission denied for function submit_document_extraction_review" });
@@ -75,8 +64,4 @@ check("falls back to unknown for an unrecognized message", () => {
   assert.ok(!result.message.includes("postgres internals"));
 });
 
-if (failures > 0) {
-  console.log(`\n${failures} test(s) failed.`);
-  process.exit(1);
-}
-console.log("\nAll extraction-review error-mapping tests passed.");
+finish("All extraction-review error-mapping tests passed.");

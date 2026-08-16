@@ -17,18 +17,7 @@ import {
   chunkFindingStatusUpdateSchema,
   chunkingReviewSubmitSchema,
 } from "@/lib/chunking/schemas";
-
-function text(formData: FormData, key: string): string {
-  return String(formData.get(key) ?? "").trim();
-}
-function optionalText(formData: FormData, key: string): string | undefined {
-  const value = text(formData, key);
-  return value.length > 0 ? value : undefined;
-}
-
-function withError(path: string, message: string): never {
-  redirect(`${path}?error=${encodeURIComponent(message)}`);
-}
+import { optionalText, text, withError } from "@/lib/forms/form-data";
 
 const CHUNKING_REVIEW_QUEUE_PATH = "/reviewer/chunking";
 function chunkingReviewDetailPath(chunkingReviewId: string): string {

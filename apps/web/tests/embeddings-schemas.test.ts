@@ -1,17 +1,6 @@
 import assert from "node:assert/strict";
 import { createEmbeddingJobSchema, cancelEmbeddingRunSchema } from "../lib/embeddings/schemas";
-
-let failures = 0;
-
-function check(name: string, fn: () => void) {
-  try {
-    fn();
-    console.log(`PASS  ${name}`);
-  } catch (err) {
-    failures += 1;
-    console.log(`FAIL  ${name} — ${(err as Error).message}`);
-  }
-}
+import { check, finish } from "./harness";
 
 const SOURCE_DOCUMENT_ID = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
 const EMBEDDING_RUN_ID = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
@@ -42,8 +31,4 @@ check("cancelEmbeddingRunSchema rejects a non-uuid embedding run id", () => {
   assert.equal(result.success, false);
 });
 
-if (failures > 0) {
-  console.log(`\n${failures} test(s) failed.`);
-  process.exit(1);
-}
-console.log("\nAll embeddings schema tests passed.");
+finish("All embeddings schema tests passed.");

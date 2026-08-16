@@ -1,31 +1,30 @@
 """
-Deterministic checksums for the OCR pipeline — same canonical-JSON
-discipline as app/pdf_extraction/checksums.py (sorted keys, compact
-separators, UTF-8, ensure_ascii=False so Arabic text hashes over its real
-characters, not \\uXXXX escapes).
+Deterministic checksums for the OCR pipeline — canonical JSON and SHA-256
+come from app/checksums.py, shared with every other pipeline.
 """
 from __future__ import annotations
 
-import hashlib
-import json
-from typing import Any
+from app.checksums import canonical_json_bytes, compute_json_checksum, sha256_hex
 
-
-def _canonical_bytes(value: Any) -> bytes:
-    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+__all__ = [
+    "canonical_artifact_bytes",
+    "compute_artifact_checksum",
+    "compute_image_checksum",
+    "compute_text_checksum",
+]
 
 
 def compute_image_checksum(image_bytes: bytes) -> str:
-    return hashlib.sha256(image_bytes).hexdigest()
+    return sha256_hex(image_bytes)
 
 
 def compute_text_checksum(normalized_text: str) -> str:
-    return hashlib.sha256(normalized_text.encode("utf-8")).hexdigest()
+    return sha256_hex(normalized_text.encode("utf-8"))
 
 
 def compute_artifact_checksum(artifact: dict) -> str:
-    return hashlib.sha256(_canonical_bytes(artifact)).hexdigest()
+    return compute_json_checksum(artifact)
 
 
 def canonical_artifact_bytes(artifact: dict) -> bytes:
-    return _canonical_bytes(artifact)
+    return canonical_json_bytes(artifact)

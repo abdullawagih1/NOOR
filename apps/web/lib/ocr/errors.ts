@@ -1,120 +1,176 @@
-export class OcrReviewError extends Error {
-  readonly code: string;
-
-  constructor(message: string, code = "ocr_error") {
-    super(message);
-    this.name = "OcrReviewError";
-    this.code = code;
-  }
-}
-
-interface PostgrestErrorLike {
-  code?: string;
-  message?: string;
-}
-
 /**
- * Maps a Postgres/PostgREST error from an OCR RPC call to a safe, specific
- * message where the cause is well-known — mirrors
- * apps/web/lib/extraction-review/errors.ts's approach one layer deeper.
+ * Typed error surface for OCR RPC calls — see
+ * apps/web/lib/errors/postgrest.ts for the shared class shape, matching,
+ * and the common permission-denied/not-found/invalid-value/unknown cases.
  */
-export function toOcrReviewError(error: PostgrestErrorLike): OcrReviewError {
-  const raw = error.message ?? "";
+import {
+  DomainError,
+  INVALID_VALUE_RULE,
+  NOT_FOUND_RULE,
+  PERMISSION_DENIED_RULE,
+  createErrorMapper,
+  extendRule,
+  type ErrorRule,
+} from "@/lib/errors/postgrest";
 
-  if (
-    error.code === "42501" ||
-    raw.includes("permission denied") ||
-    raw.includes("cannot review its own OCR output") ||
-    raw.includes("assigned to a different reviewer") ||
-    raw.includes("only the assigned reviewer") ||
-    raw.includes("or an authorized quality/admin override")
-  ) {
-    return new OcrReviewError("You do not have permission to perform this action.", "permission_denied");
+export class OcrReviewError extends DomainError {
+  constructor(message: string, code = "ocr_error") {
+    super("OcrReviewError", message, code);
   }
-  if (raw.includes("can only be created from an ocr_required extraction review")) {
-    return new OcrReviewError("An OCR request can only be created from an extraction review decided ocr_required.", "not_ocr_required");
-  }
-  if (raw.includes("has been superseded by a later round") || raw.includes("has been superseded and is no longer eligible")) {
-    return new OcrReviewError("This extraction review round has been superseded — a newer round exists.", "superseded");
-  }
-  if (raw.includes("no longer succeeded")) {
-    return new OcrReviewError("The underlying extraction is no longer in a succeeded state.", "run_not_succeeded");
-  }
-  if (raw.includes("no pages were marked ocr_candidate")) {
-    return new OcrReviewError("No pages were flagged for OCR in this extraction review.", "no_ocr_candidate_pages");
-  }
-  if (raw.includes("already terminal") && raw.includes("cannot be cancelled")) {
-    return new OcrReviewError("This OCR request has already reached a final state and cannot be cancelled.", "already_terminal");
-  }
-  if (raw.includes("must reach a terminal execution state before a review can be opened")) {
-    return new OcrReviewError("Every OCR page must finish processing before a review can be opened.", "pages_not_terminal");
-  }
-  if (raw.includes("can only be (re)assigned")) {
-    return new OcrReviewError("Only an active OCR review round can be reassigned.", "not_active");
-  }
-  if (raw.includes("does not hold OCR review permission")) {
-    return new OcrReviewError("That person does not hold OCR review permission in this organization.", "reviewer_lacks_permission");
-  }
-  if (raw.includes("already assigned")) {
-    return new OcrReviewError("This OCR review round is already assigned.", "already_assigned");
-  }
-  if (raw.includes("can only be claimed")) {
-    return new OcrReviewError("Only an active OCR review round can be claimed.", "not_claimable");
-  }
-  if (raw.includes("can only be started from pending_review")) {
-    return new OcrReviewError("This OCR review has already been started.", "already_started");
-  }
-  if (raw.includes("can only be reviewed while the round is in_review") || raw.includes("can only be created while the round is in_review") || raw.includes("can only be updated while the review round is in_review")) {
-    return new OcrReviewError("This OCR review round is not currently active.", "not_in_review");
-  }
-  if (raw.includes("is not part of this OCR request")) {
-    return new OcrReviewError("That page does not belong to this OCR request.", "page_mismatch");
-  }
-  if (raw.includes("invalid OCR page review status") || raw.includes("invalid OCR finding status") || raw.includes("invalid target OCR review status") || raw.includes("violates check constraint")) {
-    return new OcrReviewError("One of the provided values is not valid.", "invalid_value");
-  }
-  if (raw.includes("requires a resolution note")) {
-    return new OcrReviewError("Dismissing or accepting the risk of a major or critical finding requires a reason.", "resolution_note_required");
-  }
-  if (raw.includes("every OCR page must be marked reviewed")) {
-    return new OcrReviewError("Every OCR page must be marked reviewed before a decision can be submitted.", "pages_not_reviewed");
-  }
-  if (raw.includes("accepted requires every requested OCR page to have succeeded")) {
-    return new OcrReviewError("Accepted requires every requested OCR page to have succeeded.", "pages_not_succeeded");
-  }
-  if (raw.includes("accepted requires zero open")) {
-    return new OcrReviewError("Accepted requires resolving all open critical and major findings first.", "open_findings_block_accept");
-  }
-  if (raw.includes("accepted_with_warnings requires zero open critical")) {
-    return new OcrReviewError("Accepted with warnings requires resolving all open critical findings first.", "open_critical_findings_block_accept");
-  }
-  if (raw.includes("accepted_with_warnings requires a warning_summary")) {
-    return new OcrReviewError("A warning summary is required for accepted with warnings.", "warning_summary_required");
-  }
-  if (raw.includes("reprocessing_required requires at least one supporting OCR finding")) {
-    return new OcrReviewError("Reprocessing required needs at least one supporting finding.", "reprocessing_finding_required");
-  }
-  if (raw.includes("requires a decision_reason")) {
-    return new OcrReviewError("A reason is required for this decision.", "decision_reason_required");
-  }
-  if (raw.includes("can only be submitted from in_review")) {
-    return new OcrReviewError("This OCR review is not ready to be submitted.", "not_ready_to_submit");
-  }
-  if (raw.includes("immutable") || raw.includes("illegal OCR review transition") || raw.includes("frozen once the parent review round is submitted") || raw.includes("cannot be deleted")) {
-    return new OcrReviewError("This OCR review record cannot be changed.", "immutable");
-  }
-  if (raw.includes("only a submitted, non-invalidated OCR decision can be reopened")) {
-    return new OcrReviewError("Only a submitted OCR decision can be reopened.", "not_reopenable");
-  }
-  if (raw.includes("only an accepted or accepted_with_warnings OCR review can be invalidated")) {
-    return new OcrReviewError("Only an accepted OCR review can be invalidated.", "not_invalidatable");
-  }
-  if (raw.includes("requires a reason")) {
-    return new OcrReviewError("A reason is required.", "reason_required");
-  }
-  if (raw.includes("not found")) {
-    return new OcrReviewError("The requested item could not be found.", "not_found");
-  }
-
-  return new OcrReviewError("The action could not be completed. Please try again.", "unknown");
 }
+
+const RULES: readonly ErrorRule[] = [
+  extendRule(PERMISSION_DENIED_RULE, [
+    "cannot review its own OCR output",
+    "assigned to a different reviewer",
+    "only the assigned reviewer",
+    "or an authorized quality/admin override",
+  ]),
+  {
+    code: "not_ocr_required",
+    message: "An OCR request can only be created from an extraction review decided ocr_required.",
+    messageIncludes: ["can only be created from an ocr_required extraction review"],
+  },
+  {
+    code: "superseded",
+    message: "This extraction review round has been superseded — a newer round exists.",
+    messageIncludes: ["has been superseded by a later round", "has been superseded and is no longer eligible"],
+  },
+  {
+    code: "run_not_succeeded",
+    message: "The underlying extraction is no longer in a succeeded state.",
+    messageIncludes: ["no longer succeeded"],
+  },
+  {
+    code: "no_ocr_candidate_pages",
+    message: "No pages were flagged for OCR in this extraction review.",
+    messageIncludes: ["no pages were marked ocr_candidate"],
+  },
+  {
+    code: "already_terminal",
+    message: "This OCR request has already reached a final state and cannot be cancelled.",
+    messageIncludesAll: ["already terminal", "cannot be cancelled"],
+  },
+  {
+    code: "pages_not_terminal",
+    message: "Every OCR page must finish processing before a review can be opened.",
+    messageIncludes: ["must reach a terminal execution state before a review can be opened"],
+  },
+  {
+    code: "not_active",
+    message: "Only an active OCR review round can be reassigned.",
+    messageIncludes: ["can only be (re)assigned"],
+  },
+  {
+    code: "reviewer_lacks_permission",
+    message: "That person does not hold OCR review permission in this organization.",
+    messageIncludes: ["does not hold OCR review permission"],
+  },
+  {
+    code: "already_assigned",
+    message: "This OCR review round is already assigned.",
+    messageIncludes: ["already assigned"],
+  },
+  {
+    code: "not_claimable",
+    message: "Only an active OCR review round can be claimed.",
+    messageIncludes: ["can only be claimed"],
+  },
+  {
+    code: "already_started",
+    message: "This OCR review has already been started.",
+    messageIncludes: ["can only be started from pending_review"],
+  },
+  {
+    code: "not_in_review",
+    message: "This OCR review round is not currently active.",
+    messageIncludes: [
+      "can only be reviewed while the round is in_review",
+      "can only be created while the round is in_review",
+      "can only be updated while the review round is in_review",
+    ],
+  },
+  {
+    code: "page_mismatch",
+    message: "That page does not belong to this OCR request.",
+    messageIncludes: ["is not part of this OCR request"],
+  },
+  extendRule(INVALID_VALUE_RULE, [
+    "invalid OCR page review status",
+    "invalid OCR finding status",
+    "invalid target OCR review status",
+  ]),
+  {
+    code: "resolution_note_required",
+    message: "Dismissing or accepting the risk of a major or critical finding requires a reason.",
+    messageIncludes: ["requires a resolution note"],
+  },
+  {
+    code: "pages_not_reviewed",
+    message: "Every OCR page must be marked reviewed before a decision can be submitted.",
+    messageIncludes: ["every OCR page must be marked reviewed"],
+  },
+  {
+    code: "pages_not_succeeded",
+    message: "Accepted requires every requested OCR page to have succeeded.",
+    messageIncludes: ["accepted requires every requested OCR page to have succeeded"],
+  },
+  {
+    code: "open_findings_block_accept",
+    message: "Accepted requires resolving all open critical and major findings first.",
+    messageIncludes: ["accepted requires zero open"],
+  },
+  {
+    code: "open_critical_findings_block_accept",
+    message: "Accepted with warnings requires resolving all open critical findings first.",
+    messageIncludes: ["accepted_with_warnings requires zero open critical"],
+  },
+  {
+    code: "warning_summary_required",
+    message: "A warning summary is required for accepted with warnings.",
+    messageIncludes: ["accepted_with_warnings requires a warning_summary"],
+  },
+  {
+    code: "reprocessing_finding_required",
+    message: "Reprocessing required needs at least one supporting finding.",
+    messageIncludes: ["reprocessing_required requires at least one supporting OCR finding"],
+  },
+  {
+    code: "decision_reason_required",
+    message: "A reason is required for this decision.",
+    messageIncludes: ["requires a decision_reason"],
+  },
+  {
+    code: "not_ready_to_submit",
+    message: "This OCR review is not ready to be submitted.",
+    messageIncludes: ["can only be submitted from in_review"],
+  },
+  {
+    code: "immutable",
+    message: "This OCR review record cannot be changed.",
+    messageIncludes: [
+      "immutable",
+      "illegal OCR review transition",
+      "frozen once the parent review round is submitted",
+      "cannot be deleted",
+    ],
+  },
+  {
+    code: "not_reopenable",
+    message: "Only a submitted OCR decision can be reopened.",
+    messageIncludes: ["only a submitted, non-invalidated OCR decision can be reopened"],
+  },
+  {
+    code: "not_invalidatable",
+    message: "Only an accepted OCR review can be invalidated.",
+    messageIncludes: ["only an accepted or accepted_with_warnings OCR review can be invalidated"],
+  },
+  {
+    code: "reason_required",
+    message: "A reason is required.",
+    messageIncludes: ["requires a reason"],
+  },
+  NOT_FOUND_RULE,
+];
+
+export const toOcrReviewError = createErrorMapper((message, code) => new OcrReviewError(message, code), RULES);

@@ -7,18 +7,7 @@ import {
   reviewReasonSchema,
   reviewAssignSchema,
 } from "../lib/extraction-review/schemas";
-
-let failures = 0;
-
-function check(name: string, fn: () => void) {
-  try {
-    fn();
-    console.log(`PASS  ${name}`);
-  } catch (err) {
-    failures += 1;
-    console.log(`FAIL  ${name} — ${(err as Error).message}`);
-  }
-}
+import { check, finish } from "./harness";
 
 const REVIEW_ID = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
 const PAGE_ID = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
@@ -139,8 +128,4 @@ check("reviewAssignSchema rejects a non-uuid reviewer id", () => {
   assert.equal(result.success, false);
 });
 
-if (failures > 0) {
-  console.log(`\n${failures} test(s) failed.`);
-  process.exit(1);
-}
-console.log("\nAll extraction-review schema tests passed.");
+finish("All extraction-review schema tests passed.");

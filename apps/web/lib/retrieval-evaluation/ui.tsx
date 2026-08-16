@@ -1,4 +1,4 @@
-import { SemanticStatusBadge, type SemanticStateKey } from "@noor/ui";
+import { StatusDisplayBadge, createStatusBadge, type StatusDisplay } from "@/lib/ui/status-badge";
 import type {
   RetrievalEvaluationDatasetStatus,
   RetrievalEvaluationRunStatus,
@@ -7,7 +7,7 @@ import type {
   FailureCategory,
 } from "@/lib/retrieval-evaluation/queries";
 
-const DATASET_STATUS_DISPLAY: Record<RetrievalEvaluationDatasetStatus, { state: SemanticStateKey; label: string }> = {
+const DATASET_STATUS_DISPLAY: Record<RetrievalEvaluationDatasetStatus, StatusDisplay> = {
   draft: { state: "inactive", label: "Draft" },
   ready_for_review: { state: "underReview", label: "Ready For Review" },
   frozen: { state: "verified", label: "Frozen" },
@@ -18,12 +18,9 @@ const DATASET_STATUS_DISPLAY: Record<RetrievalEvaluationDatasetStatus, { state: 
   archived: { state: "superseded", label: "Archived" },
 };
 
-export function RetrievalEvaluationDatasetStatusBadge({ status, className }: { status: RetrievalEvaluationDatasetStatus; className?: string }) {
-  const display = DATASET_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const RetrievalEvaluationDatasetStatusBadge = createStatusBadge(DATASET_STATUS_DISPLAY);
 
-const RUN_STATUS_DISPLAY: Record<RetrievalEvaluationRunStatus, { state: SemanticStateKey; label: string }> = {
+const RUN_STATUS_DISPLAY: Record<RetrievalEvaluationRunStatus, StatusDisplay> = {
   running: { state: "processing", label: "Running" },
   succeeded: { state: "verified", label: "Succeeded" },
   failed: { state: "failed", label: "Failed" },
@@ -34,21 +31,15 @@ const RUN_STATUS_DISPLAY: Record<RetrievalEvaluationRunStatus, { state: Semantic
   reused: { state: "informational", label: "Reused" },
 };
 
-export function RetrievalEvaluationRunStatusBadge({ status, className }: { status: RetrievalEvaluationRunStatus; className?: string }) {
-  const display = RUN_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const RetrievalEvaluationRunStatusBadge = createStatusBadge(RUN_STATUS_DISPLAY);
 
-const FAILURE_STATUS_DISPLAY: Record<RetrievalEvaluationFailureStatus, { state: SemanticStateKey; label: string }> = {
+const FAILURE_STATUS_DISPLAY: Record<RetrievalEvaluationFailureStatus, StatusDisplay> = {
   open: { state: "warning", label: "Open" },
   acknowledged: { state: "underReview", label: "Acknowledged" },
   resolved: { state: "verified", label: "Resolved" },
 };
 
-export function RetrievalEvaluationFailureStatusBadge({ status, className }: { status: RetrievalEvaluationFailureStatus; className?: string }) {
-  const display = FAILURE_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const RetrievalEvaluationFailureStatusBadge = createStatusBadge(FAILURE_STATUS_DISPLAY);
 
 /**
  * 0–3 graded relevance display (mission §15/16, ADR 0015 — a technical
@@ -58,7 +49,7 @@ export function RetrievalEvaluationFailureStatusBadge({ status, className }: { s
  * confirmed positive (verified), with warning/informational as the two
  * middle grades.
  */
-const RELEVANCE_GRADE_DISPLAY: Record<0 | 1 | 2 | 3, { state: SemanticStateKey; label: string }> = {
+const RELEVANCE_GRADE_DISPLAY: Record<0 | 1 | 2 | 3, StatusDisplay> = {
   0: { state: "critical", label: "0 — Not relevant" },
   1: { state: "warning", label: "1 — Marginally relevant" },
   2: { state: "informational", label: "2 — Relevant" },
@@ -66,8 +57,7 @@ const RELEVANCE_GRADE_DISPLAY: Record<0 | 1 | 2 | 3, { state: SemanticStateKey; 
 };
 
 export function RelevanceGradeBadge({ grade, className }: { grade: 0 | 1 | 2 | 3; className?: string }) {
-  const display = RELEVANCE_GRADE_DISPLAY[grade];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
+  return <StatusDisplayBadge display={RELEVANCE_GRADE_DISPLAY[grade]} className={className} />;
 }
 
 export function relevanceGradeShortLabel(grade: number): string {

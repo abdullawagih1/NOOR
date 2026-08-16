@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { check, finish } from "./harness";
 
 /**
  * Source-level regression checks for the LX-1.1.1 cinematic Preview
@@ -14,18 +15,6 @@ import { join } from "node:path";
  * docs/verification/lx-1-1-1-cinematic-polish-verification.md and
  * docs/landing/NOOR_CINEMATIC_PREVIEW_DEPLOYMENT.md.
  */
-
-let failures = 0;
-
-function check(name: string, fn: () => void) {
-  try {
-    fn();
-    console.log(`PASS  ${name}`);
-  } catch (err) {
-    failures += 1;
-    console.log(`FAIL  ${name} — ${(err as Error).message}`);
-  }
-}
 
 const cinematicDir = join(__dirname, "..", "app", "design", "cinematic-landing");
 const read = (relativePath: string) => readFileSync(join(cinematicDir, relativePath), "utf-8");
@@ -56,8 +45,4 @@ check(".env.example documents NOOR_CINEMATIC_PREVIEW_ENABLED", () => {
   assert.match(source, /NOOR_CINEMATIC_PREVIEW_ENABLED/);
 });
 
-if (failures > 0) {
-  console.log(`\n${failures} test(s) failed.`);
-  process.exit(1);
-}
-console.log("\nAll cinematic Preview-gate regression tests passed.");
+finish("All cinematic Preview-gate regression tests passed.");

@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from app.pipeline_errors import PipelineError
+
 ExtractionErrorCode = str  # one of the 17 codes below; kept as `str` to avoid import-order coupling with pipeline callers
 
 RETRYABLE_BY_ERROR_CODE: dict[str, bool] = {
@@ -41,18 +43,6 @@ ALL_ERROR_CODES = frozenset(RETRYABLE_BY_ERROR_CODE.keys())
 
 
 @dataclass
-class ExtractionError(Exception):
-    error_code: str
-    message_safe: str
-    error_class: str | None = None
-
-    def __post_init__(self) -> None:
-        if self.error_code not in ALL_ERROR_CODES:
-            raise ValueError(f"unknown extraction error_code: {self.error_code!r}")
-        if self.error_class is None:
-            self.error_class = self.error_code
-        super().__init__(self.message_safe)
-
-    @property
-    def retryable(self) -> bool:
-        return RETRYABLE_BY_ERROR_CODE[self.error_code]
+class ExtractionError(PipelineError):
+    domain_label = "extraction"
+    retryable_by_error_code = RETRYABLE_BY_ERROR_CODE

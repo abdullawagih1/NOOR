@@ -1,17 +1,6 @@
 import assert from "node:assert/strict";
 import { toRetrievalEvaluationError } from "../lib/retrieval-evaluation/errors";
-
-let failures = 0;
-
-function check(name: string, fn: () => void) {
-  try {
-    fn();
-    console.log(`PASS  ${name}`);
-  } catch (err) {
-    failures += 1;
-    console.log(`FAIL  ${name} — ${(err as Error).message}`);
-  }
-}
+import { check, finish } from "./harness";
 
 check("maps permission denied", () => {
   const result = toRetrievalEvaluationError({ code: "42501", message: "permission denied" });
@@ -109,8 +98,4 @@ check("falls back to unknown for an unrecognized message and never leaks interna
   assert.ok(!result.message.includes("postgres internals"));
 });
 
-if (failures > 0) {
-  console.log(`\n${failures} test(s) failed.`);
-  process.exit(1);
-}
-console.log("\nAll retrieval-evaluation error-mapping tests passed.");
+finish("All retrieval-evaluation error-mapping tests passed.");

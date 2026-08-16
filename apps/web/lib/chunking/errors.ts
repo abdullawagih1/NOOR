@@ -1,107 +1,149 @@
-export class ChunkingReviewError extends Error {
-  readonly code: string;
-
-  constructor(message: string, code = "chunking_error") {
-    super(message);
-    this.name = "ChunkingReviewError";
-    this.code = code;
-  }
-}
-
-interface PostgrestErrorLike {
-  code?: string;
-  message?: string;
-}
-
 /**
- * Maps a Postgres/PostgREST error from a chunking RPC call to a safe,
- * specific message where the cause is well-known — mirrors
- * apps/web/lib/ocr/errors.ts's approach one layer deeper.
+ * Typed error surface for chunking RPC calls — see
+ * apps/web/lib/errors/postgrest.ts for the shared class shape, matching,
+ * and the common permission-denied/not-found/invalid-value/unknown cases.
  */
-export function toChunkingReviewError(error: PostgrestErrorLike): ChunkingReviewError {
-  const raw = error.message ?? "";
+import {
+  DomainError,
+  INVALID_VALUE_RULE,
+  NOT_FOUND_RULE,
+  PERMISSION_DENIED_RULE,
+  createErrorMapper,
+  extendRule,
+  type ErrorRule,
+} from "@/lib/errors/postgrest";
 
-  if (
-    error.code === "42501" ||
-    raw.includes("permission denied") ||
-    raw.includes("cannot review its own chunking output") ||
-    raw.includes("assigned to a different reviewer") ||
-    raw.includes("only the assigned reviewer")
-  ) {
-    return new ChunkingReviewError("You do not have permission to perform this action.", "permission_denied");
+export class ChunkingReviewError extends DomainError {
+  constructor(message: string, code = "chunking_error") {
+    super("ChunkingReviewError", message, code);
   }
-  if (raw.includes("not chunking-eligible") || raw.includes("is not registered")) {
-    return new ChunkingReviewError("This document is not currently eligible for chunking.", "not_eligible");
-  }
-  if (raw.includes("no succeeded extraction run exists")) {
-    return new ChunkingReviewError("No succeeded extraction run exists for this document yet.", "no_extraction_run");
-  }
-  if (raw.includes("chunking review can only be created for a succeeded run")) {
-    return new ChunkingReviewError("A chunk review can only be opened once chunking has succeeded.", "run_not_succeeded");
-  }
-  if (raw.includes("can only be (re)assigned")) {
-    return new ChunkingReviewError("Only an active chunking review round can be reassigned.", "not_active");
-  }
-  if (raw.includes("does not hold chunking review permission")) {
-    return new ChunkingReviewError("That person does not hold chunking review permission in this organization.", "reviewer_lacks_permission");
-  }
-  if (raw.includes("already assigned")) {
-    return new ChunkingReviewError("This chunking review round is already assigned.", "already_assigned");
-  }
-  if (raw.includes("only a pending_review round can be self-claimed")) {
-    return new ChunkingReviewError("Only an active chunking review round can be claimed.", "not_claimable");
-  }
-  if (raw.includes("can only be started from pending_review")) {
-    return new ChunkingReviewError("This chunking review has already been started.", "already_started");
-  }
-  if (raw.includes("can only be marked while the review is in_review") || raw.includes("findings can only be created while the review is in_review")) {
-    return new ChunkingReviewError("This chunking review round is not currently active.", "not_in_review");
-  }
-  if (raw.includes("chunk index") && raw.includes("not found")) {
-    return new ChunkingReviewError("That chunk does not belong to this review.", "chunk_mismatch");
-  }
-  if (raw.includes("invalid chunk review status") || raw.includes("invalid finding status") || raw.includes("invalid target chunking review status") || raw.includes("violates check constraint")) {
-    return new ChunkingReviewError("One of the provided values is not valid.", "invalid_value");
-  }
-  if (raw.includes("every chunk must be marked reviewed")) {
-    return new ChunkingReviewError("Every chunk must be marked reviewed before a decision can be submitted.", "chunks_not_reviewed");
-  }
-  if (raw.includes("accepted requires zero open critical or major")) {
-    return new ChunkingReviewError("Accepted requires resolving all open critical and major findings first.", "open_findings_block_accept");
-  }
-  if (raw.includes("accepted_with_warnings requires zero open critical")) {
-    return new ChunkingReviewError("Accepted with warnings requires resolving all open critical findings first.", "open_critical_findings_block_accept");
-  }
-  if (raw.includes("accepted_with_warnings requires a warning_summary")) {
-    return new ChunkingReviewError("A warning summary is required for accepted with warnings.", "warning_summary_required");
-  }
-  if (raw.includes("rechunk_required requires at least one supporting finding")) {
-    return new ChunkingReviewError("Rechunk required needs at least one supporting finding.", "rechunk_finding_required");
-  }
-  if (raw.includes("rejected requires at least one major or critical finding")) {
-    return new ChunkingReviewError("Rejected requires at least one major or critical finding.", "rejected_finding_required");
-  }
-  if (raw.includes("requires a decision_reason")) {
-    return new ChunkingReviewError("A reason is required for this decision.", "decision_reason_required");
-  }
-  if (raw.includes("can only be submitted from in_review")) {
-    return new ChunkingReviewError("This chunking review is not ready to be submitted.", "not_ready_to_submit");
-  }
-  if (raw.includes("is already terminal") || raw.includes("immutable") || raw.includes("cannot be modified") || raw.includes("cannot be deleted")) {
-    return new ChunkingReviewError("This chunking review record cannot be changed.", "immutable");
-  }
-  if (raw.includes("only a submitted, non-invalidated chunking decision can be reopened")) {
-    return new ChunkingReviewError("Only a submitted chunking decision can be reopened.", "not_reopenable");
-  }
-  if (raw.includes("only a succeeded or reused chunking run can be invalidated")) {
-    return new ChunkingReviewError("Only a succeeded chunking run can be invalidated.", "not_invalidatable");
-  }
-  if (raw.includes("requires a reason")) {
-    return new ChunkingReviewError("A reason is required.", "reason_required");
-  }
-  if (raw.includes("not found")) {
-    return new ChunkingReviewError("The requested item could not be found.", "not_found");
-  }
-
-  return new ChunkingReviewError("The action could not be completed. Please try again.", "unknown");
 }
+
+const RULES: readonly ErrorRule[] = [
+  extendRule(PERMISSION_DENIED_RULE, [
+    "cannot review its own chunking output",
+    "assigned to a different reviewer",
+    "only the assigned reviewer",
+  ]),
+  {
+    code: "not_eligible",
+    message: "This document is not currently eligible for chunking.",
+    messageIncludes: ["not chunking-eligible", "is not registered"],
+  },
+  {
+    code: "no_extraction_run",
+    message: "No succeeded extraction run exists for this document yet.",
+    messageIncludes: ["no succeeded extraction run exists"],
+  },
+  {
+    code: "run_not_succeeded",
+    message: "A chunk review can only be opened once chunking has succeeded.",
+    messageIncludes: ["chunking review can only be created for a succeeded run"],
+  },
+  {
+    code: "not_active",
+    message: "Only an active chunking review round can be reassigned.",
+    messageIncludes: ["can only be (re)assigned"],
+  },
+  {
+    code: "reviewer_lacks_permission",
+    message: "That person does not hold chunking review permission in this organization.",
+    messageIncludes: ["does not hold chunking review permission"],
+  },
+  {
+    code: "already_assigned",
+    message: "This chunking review round is already assigned.",
+    messageIncludes: ["already assigned"],
+  },
+  {
+    code: "not_claimable",
+    message: "Only an active chunking review round can be claimed.",
+    messageIncludes: ["only a pending_review round can be self-claimed"],
+  },
+  {
+    code: "already_started",
+    message: "This chunking review has already been started.",
+    messageIncludes: ["can only be started from pending_review"],
+  },
+  {
+    code: "not_in_review",
+    message: "This chunking review round is not currently active.",
+    messageIncludes: [
+      "can only be marked while the review is in_review",
+      "findings can only be created while the review is in_review",
+    ],
+  },
+  {
+    code: "chunk_mismatch",
+    message: "That chunk does not belong to this review.",
+    messageIncludesAll: ["chunk index", "not found"],
+  },
+  extendRule(INVALID_VALUE_RULE, [
+    "invalid chunk review status",
+    "invalid finding status",
+    "invalid target chunking review status",
+  ]),
+  {
+    code: "chunks_not_reviewed",
+    message: "Every chunk must be marked reviewed before a decision can be submitted.",
+    messageIncludes: ["every chunk must be marked reviewed"],
+  },
+  {
+    code: "open_findings_block_accept",
+    message: "Accepted requires resolving all open critical and major findings first.",
+    messageIncludes: ["accepted requires zero open critical or major"],
+  },
+  {
+    code: "open_critical_findings_block_accept",
+    message: "Accepted with warnings requires resolving all open critical findings first.",
+    messageIncludes: ["accepted_with_warnings requires zero open critical"],
+  },
+  {
+    code: "warning_summary_required",
+    message: "A warning summary is required for accepted with warnings.",
+    messageIncludes: ["accepted_with_warnings requires a warning_summary"],
+  },
+  {
+    code: "rechunk_finding_required",
+    message: "Rechunk required needs at least one supporting finding.",
+    messageIncludes: ["rechunk_required requires at least one supporting finding"],
+  },
+  {
+    code: "rejected_finding_required",
+    message: "Rejected requires at least one major or critical finding.",
+    messageIncludes: ["rejected requires at least one major or critical finding"],
+  },
+  {
+    code: "decision_reason_required",
+    message: "A reason is required for this decision.",
+    messageIncludes: ["requires a decision_reason"],
+  },
+  {
+    code: "not_ready_to_submit",
+    message: "This chunking review is not ready to be submitted.",
+    messageIncludes: ["can only be submitted from in_review"],
+  },
+  {
+    code: "immutable",
+    message: "This chunking review record cannot be changed.",
+    messageIncludes: ["is already terminal", "immutable", "cannot be modified", "cannot be deleted"],
+  },
+  {
+    code: "not_reopenable",
+    message: "Only a submitted chunking decision can be reopened.",
+    messageIncludes: ["only a submitted, non-invalidated chunking decision can be reopened"],
+  },
+  {
+    code: "not_invalidatable",
+    message: "Only a succeeded chunking run can be invalidated.",
+    messageIncludes: ["only a succeeded or reused chunking run can be invalidated"],
+  },
+  {
+    code: "reason_required",
+    message: "A reason is required.",
+    messageIncludes: ["requires a reason"],
+  },
+  NOT_FOUND_RULE,
+];
+
+export const toChunkingReviewError = createErrorMapper((message, code) => new ChunkingReviewError(message, code), RULES);

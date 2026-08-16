@@ -1,17 +1,6 @@
 import assert from "node:assert/strict";
 import { toDocumentIntakeError } from "../lib/documents/errors";
-
-let failures = 0;
-
-function check(name: string, fn: () => void) {
-  try {
-    fn();
-    console.log(`PASS  ${name}`);
-  } catch (err) {
-    failures += 1;
-    console.log(`FAIL  ${name} — ${(err as Error).message}`);
-  }
-}
+import { check, finish } from "./harness";
 
 check("maps a 42501 permission-denied Postgres error", () => {
   const err = toDocumentIntakeError({ code: "42501", message: "permission denied: guideline_documents.upload required" });
@@ -52,8 +41,4 @@ check("falls back to a generic, safe message for an unrecognized error", () => {
   assert.ok(!err.message.includes("organization_id"));
 });
 
-if (failures > 0) {
-  console.log(`\n${failures} test(s) failed.`);
-  process.exit(1);
-}
-console.log("\nAll document-intake error-mapping tests passed.");
+finish("All document-intake error-mapping tests passed.");

@@ -7,18 +7,7 @@ import {
   cancelUploadSessionSchema,
 } from "../lib/documents/schemas";
 import { MAX_UPLOAD_SIZE_BYTES } from "../lib/documents/config";
-
-let failures = 0;
-
-function check(name: string, fn: () => void) {
-  try {
-    fn();
-    console.log(`PASS  ${name}`);
-  } catch (err) {
-    failures += 1;
-    console.log(`FAIL  ${name} — ${(err as Error).message}`);
-  }
-}
+import { check, finish } from "./harness";
 
 const VERSION_ID = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
 const SESSION_ID = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
@@ -132,8 +121,4 @@ check("cancelUploadSessionSchema requires a valid session id", () => {
   assert.equal(result.success, false);
 });
 
-if (failures > 0) {
-  console.log(`\n${failures} test(s) failed.`);
-  process.exit(1);
-}
-console.log("\nAll document-intake schema tests passed.");
+finish("All document-intake schema tests passed.");

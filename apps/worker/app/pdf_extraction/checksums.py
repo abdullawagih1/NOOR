@@ -1,25 +1,14 @@
 """
-Deterministic checksums (mission §18, §12). Both the per-page checksum
-and the whole-artifact checksum are computed over a canonical JSON
-serialization — sorted keys, compact separators, UTF-8, `ensure_ascii=False`
-(so Arabic/Unicode text hashes over its real characters, not `\\uXXXX`
-escapes) — so the exact same logical content always produces the exact
-same bytes to hash, independent of Python dict insertion order or
-platform.
-
-Never included: processing timestamps, Worker identity, attempt id, or
-any other value that varies between two runs of the *same* source over
-the *same* versions — see the determinism contract in ADR 0010.
+Deterministic checksums (mission §18, §12). Both the per-page checksum and
+the whole-artifact checksum are computed over the canonical JSON
+serialization defined in app/checksums.py, shared with every other pipeline
+— see the determinism contract in ADR 0010.
 """
 from __future__ import annotations
 
-import hashlib
-import json
-from typing import Any
+from app.checksums import canonical_json_bytes, compute_json_checksum
 
-
-def _canonical_bytes(value: Any) -> bytes:
-    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+__all__ = ["canonical_artifact_bytes", "compute_artifact_checksum", "compute_page_checksum"]
 
 
 def compute_page_checksum(
@@ -41,12 +30,12 @@ def compute_page_checksum(
         "extraction_status": extraction_status,
         "warnings": sorted(warnings),
     }
-    return hashlib.sha256(_canonical_bytes(canonical)).hexdigest()
+    return compute_json_checksum(canonical)
 
 
 def compute_artifact_checksum(artifact: dict) -> str:
-    return hashlib.sha256(_canonical_bytes(artifact)).hexdigest()
+    return compute_json_checksum(artifact)
 
 
 def canonical_artifact_bytes(artifact: dict) -> bytes:
-    return _canonical_bytes(artifact)
+    return canonical_json_bytes(artifact)

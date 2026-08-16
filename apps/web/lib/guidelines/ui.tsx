@@ -1,4 +1,4 @@
-import { SemanticStatusBadge, type SemanticStateKey } from "@noor/ui";
+import { createStatusBadge, type StatusDisplay } from "@/lib/ui/status-badge";
 import type { LifecycleStatus, ReviewStatus } from "@/lib/guidelines/schemas";
 
 /**
@@ -11,7 +11,7 @@ import type { LifecycleStatus, ReviewStatus } from "@/lib/guidelines/schemas";
  * match and both accurately convey "clinically signed off"/"currently
  * trustworthy" respectively.
  */
-const LIFECYCLE_STATUS_DISPLAY: Record<LifecycleStatus, { state: SemanticStateKey; label: string }> = {
+const LIFECYCLE_STATUS_DISPLAY: Record<LifecycleStatus, StatusDisplay> = {
   draft: { state: "inactive", label: "Draft" },
   ready_for_review: { state: "underReview", label: "Ready for Review" },
   approved: { state: "humanApproved", label: "Approved" },
@@ -20,22 +20,16 @@ const LIFECYCLE_STATUS_DISPLAY: Record<LifecycleStatus, { state: SemanticStateKe
   withdrawn: { state: "withdrawn", label: "Withdrawn" },
 };
 
-export function LifecycleStatusBadge({ status, className }: { status: LifecycleStatus; className?: string }) {
-  const display = LIFECYCLE_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const LifecycleStatusBadge = createStatusBadge(LIFECYCLE_STATUS_DISPLAY);
 
-const REVIEW_STATUS_DISPLAY: Record<ReviewStatus, { state: SemanticStateKey; label: string }> = {
+const REVIEW_STATUS_DISPLAY: Record<ReviewStatus, StatusDisplay> = {
   pending: { state: "inactive", label: "Pending" },
   changes_requested: { state: "warning", label: "Changes Requested" },
   recommended_for_approval: { state: "humanApproved", label: "Recommended for Approval" },
   rejected: { state: "critical", label: "Rejected" },
 };
 
-export function ReviewStatusBadge({ status, className }: { status: ReviewStatus; className?: string }) {
-  const display = REVIEW_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const ReviewStatusBadge = createStatusBadge(REVIEW_STATUS_DISPLAY);
 
 export function formatDate(value: string | null | undefined): string {
   if (!value) return "—";

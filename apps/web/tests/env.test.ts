@@ -4,18 +4,7 @@ import { getPublicEnv } from "../lib/env/public";
 // `server-only` import throws unconditionally outside Next's own bundler,
 // including under a plain tsx/Node test run. See lib/env/serverSchema.ts.
 import { parseServerEnv as getServerEnv } from "../lib/env/serverSchema";
-
-let failures = 0;
-
-function check(name: string, fn: () => void) {
-  try {
-    fn();
-    console.log(`PASS  ${name}`);
-  } catch (err) {
-    failures += 1;
-    console.log(`FAIL  ${name} — ${(err as Error).message}`);
-  }
-}
+import { check, finish } from "./harness";
 
 function withEnv(vars: Record<string, string | undefined>, fn: () => void) {
   const original: Record<string, string | undefined> = {};
@@ -106,8 +95,4 @@ check("a configured-but-too-short WORKER_INTERNAL_TOKEN still fails (validated w
   );
 });
 
-if (failures > 0) {
-  console.log(`\n${failures} test(s) failed.`);
-  process.exit(1);
-}
-console.log("\nAll environment-validation tests passed.");
+finish("All environment-validation tests passed.");

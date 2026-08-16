@@ -1,7 +1,14 @@
-import { SemanticStatusBadge, type SemanticStateKey } from "@noor/ui";
+import {
+  FINDING_SEVERITY_DISPLAY,
+  FINDING_STATUS_DISPLAY,
+  PIPELINE_RUN_STATUS_DISPLAY,
+  createSeverityBadge,
+  createStatusBadge,
+  type StatusDisplay,
+} from "@/lib/ui/status-badge";
 import type { OcrRequestStatus, OcrRunStatus, OcrReviewStatus, OcrPageReviewStatus, OcrFindingSeverity, OcrFindingStatus, OcrFindingType } from "@/lib/ocr/queries";
 
-const REQUEST_STATUS_DISPLAY: Record<OcrRequestStatus, { state: SemanticStateKey; label: string }> = {
+const REQUEST_STATUS_DISPLAY: Record<OcrRequestStatus, StatusDisplay> = {
   created: { state: "inactive", label: "Created" },
   queued: { state: "queued", label: "Queued" },
   processing: { state: "processing", label: "Processing" },
@@ -14,25 +21,13 @@ const REQUEST_STATUS_DISPLAY: Record<OcrRequestStatus, { state: SemanticStateKey
   invalidated: { state: "withdrawn", label: "Invalidated" },
 };
 
-export function OcrRequestStatusBadge({ status, className }: { status: OcrRequestStatus; className?: string }) {
-  const display = REQUEST_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const OcrRequestStatusBadge = createStatusBadge(REQUEST_STATUS_DISPLAY);
 
-const RUN_STATUS_DISPLAY: Record<OcrRunStatus, { state: SemanticStateKey; label: string }> = {
-  running: { state: "processing", label: "Running" },
-  succeeded: { state: "verified", label: "Succeeded" },
-  failed: { state: "critical", label: "Failed" },
-  invalidated: { state: "withdrawn", label: "Invalidated" },
-  reused: { state: "informational", label: "Reused" },
-};
+const RUN_STATUS_DISPLAY: Record<OcrRunStatus, StatusDisplay> = PIPELINE_RUN_STATUS_DISPLAY;
 
-export function OcrRunStatusBadge({ status, className }: { status: OcrRunStatus; className?: string }) {
-  const display = RUN_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const OcrRunStatusBadge = createStatusBadge(RUN_STATUS_DISPLAY);
 
-const REVIEW_STATUS_DISPLAY: Record<OcrReviewStatus, { state: SemanticStateKey; label: string }> = {
+const REVIEW_STATUS_DISPLAY: Record<OcrReviewStatus, StatusDisplay> = {
   pending_review: { state: "inactive", label: "Pending Review" },
   in_review: { state: "processing", label: "In Review" },
   accepted: { state: "verified", label: "Accepted" },
@@ -42,12 +37,9 @@ const REVIEW_STATUS_DISPLAY: Record<OcrReviewStatus, { state: SemanticStateKey; 
   invalidated: { state: "withdrawn", label: "Invalidated" },
 };
 
-export function OcrReviewStatusBadge({ status, className }: { status: OcrReviewStatus; className?: string }) {
-  const display = REVIEW_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const OcrReviewStatusBadge = createStatusBadge(REVIEW_STATUS_DISPLAY);
 
-const PAGE_REVIEW_STATUS_DISPLAY: Record<OcrPageReviewStatus, { state: SemanticStateKey; label: string }> = {
+const PAGE_REVIEW_STATUS_DISPLAY: Record<OcrPageReviewStatus, StatusDisplay> = {
   unreviewed: { state: "inactive", label: "Unreviewed" },
   accepted: { state: "verified", label: "Accepted" },
   accepted_with_warnings: { state: "warning", label: "Accepted With Warnings" },
@@ -55,35 +47,11 @@ const PAGE_REVIEW_STATUS_DISPLAY: Record<OcrPageReviewStatus, { state: SemanticS
   rejected: { state: "critical", label: "Rejected" },
 };
 
-export function OcrPageReviewStatusBadge({ status, className }: { status: OcrPageReviewStatus; className?: string }) {
-  const display = PAGE_REVIEW_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const OcrPageReviewStatusBadge = createStatusBadge(PAGE_REVIEW_STATUS_DISPLAY);
 
-const FINDING_SEVERITY_DISPLAY: Record<OcrFindingSeverity, { state: SemanticStateKey; label: string }> = {
-  informational: { state: "informational", label: "Informational" },
-  minor: { state: "underReview", label: "Minor" },
-  major: { state: "warning", label: "Major" },
-  critical: { state: "critical", label: "Critical" },
-};
+export const OcrFindingSeverityBadge = createSeverityBadge<OcrFindingSeverity>(FINDING_SEVERITY_DISPLAY);
 
-export function OcrFindingSeverityBadge({ severity, className }: { severity: OcrFindingSeverity; className?: string }) {
-  const display = FINDING_SEVERITY_DISPLAY[severity];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
-
-const FINDING_STATUS_DISPLAY: Record<OcrFindingStatus, { state: SemanticStateKey; label: string }> = {
-  open: { state: "warning", label: "Open" },
-  acknowledged: { state: "underReview", label: "Acknowledged" },
-  resolved: { state: "verified", label: "Resolved" },
-  accepted_risk: { state: "informational", label: "Risk Accepted" },
-  dismissed: { state: "inactive", label: "Dismissed" },
-};
-
-export function OcrFindingStatusBadge({ status, className }: { status: OcrFindingStatus; className?: string }) {
-  const display = FINDING_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const OcrFindingStatusBadge = createStatusBadge<OcrFindingStatus>(FINDING_STATUS_DISPLAY);
 
 export const OCR_FINDING_TYPE_LABELS: Record<OcrFindingType, string> = {
   missing_text: "Missing text",

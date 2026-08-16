@@ -1,17 +1,6 @@
 import assert from "node:assert/strict";
 import { toGuidelineRegistryError } from "../lib/guidelines/errors";
-
-let failures = 0;
-
-function check(name: string, fn: () => void) {
-  try {
-    fn();
-    console.log(`PASS  ${name}`);
-  } catch (err) {
-    failures += 1;
-    console.log(`FAIL  ${name} — ${(err as Error).message}`);
-  }
-}
+import { check, finish } from "./harness";
 
 check("maps a 42501 permission-denied Postgres error", () => {
   const err = toGuidelineRegistryError({ code: "42501", message: "permission denied: guidelines.approve required" });
@@ -55,8 +44,4 @@ check("falls back to a generic, safe message for an unrecognized error", () => {
   assert.ok(!err.message.includes("organization_id"));
 });
 
-if (failures > 0) {
-  console.log(`\n${failures} test(s) failed.`);
-  process.exit(1);
-}
-console.log("\nAll guideline registry error-mapping tests passed.");
+finish("All guideline registry error-mapping tests passed.");

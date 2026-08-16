@@ -9,18 +9,7 @@ import {
   chunkFindingStatusUpdateSchema,
   chunkingReviewSubmitSchema,
 } from "../lib/chunking/schemas";
-
-let failures = 0;
-
-function check(name: string, fn: () => void) {
-  try {
-    fn();
-    console.log(`PASS  ${name}`);
-  } catch (err) {
-    failures += 1;
-    console.log(`FAIL  ${name} — ${(err as Error).message}`);
-  }
-}
+import { check, finish } from "./harness";
 
 const DOCUMENT_ID = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
 const REVIEW_ID = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
@@ -132,8 +121,4 @@ check("chunkingReviewSubmitSchema rejects pending_review as a target status (not
   assert.equal(result.success, false);
 });
 
-if (failures > 0) {
-  console.log(`\n${failures} test(s) failed.`);
-  process.exit(1);
-}
-console.log("\nAll chunking schema tests passed.");
+finish("All chunking schema tests passed.");

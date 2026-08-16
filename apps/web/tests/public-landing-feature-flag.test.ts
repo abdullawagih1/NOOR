@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { getPublicLandingExperience } from "../lib/publicLanding/getPublicLandingExperience";
+import { check, finish } from "./harness";
 
 /**
  * LX-1.2 mission §8: the server-controlled public-landing selector
@@ -9,18 +10,6 @@ import { getPublicLandingExperience } from "../lib/publicLanding/getPublicLandin
  * .env files); restored at the end so it can't leak into any test
  * file that runs after it in the same `tsx tests/*.test.ts` chain.
  */
-
-let failures = 0;
-
-function check(name: string, fn: () => void) {
-  try {
-    fn();
-    console.log(`PASS  ${name}`);
-  } catch (err) {
-    failures += 1;
-    console.log(`FAIL  ${name} — ${(err as Error).message}`);
-  }
-}
 
 const ENV_KEY = "NOOR_PUBLIC_LANDING_EXPERIENCE";
 const original = process.env[ENV_KEY];
@@ -101,8 +90,4 @@ check("LX-1.3: a real, investigated finding — process.env truncates embedded n
 if (original === undefined) delete process.env[ENV_KEY];
 else process.env[ENV_KEY] = original;
 
-if (failures > 0) {
-  console.log(`\n${failures} test(s) failed.`);
-  process.exit(1);
-}
-console.log("\nAll public-landing feature-flag tests passed.");
+finish("All public-landing feature-flag tests passed.");

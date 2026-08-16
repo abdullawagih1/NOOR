@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { check, finish } from "./harness";
 
 /**
  * Source-level content/regression checks for the public and auth
@@ -10,18 +11,6 @@ import { join } from "node:path";
  * full rendered-DOM assertion. Real visual verification is the
  * screenshot evidence in docs/verification/ux-1-1-visual-acceptance.md.
  */
-
-let failures = 0;
-
-function check(name: string, fn: () => void) {
-  try {
-    fn();
-    console.log(`PASS  ${name}`);
-  } catch (err) {
-    failures += 1;
-    console.log(`FAIL  ${name} — ${(err as Error).message}`);
-  }
-}
 
 const appDir = join(__dirname, "..", "app");
 const read = (relativePath: string) => readFileSync(join(appDir, relativePath), "utf-8");
@@ -117,8 +106,4 @@ check("root <html> pins data-theme=\"light\" (regression guard for the OS-dark-m
   assert.match(source, /data-theme="light"/);
 });
 
-if (failures > 0) {
-  console.log(`\n${failures} test(s) failed.`);
-  process.exit(1);
-}
-console.log("\nAll public-page content/regression tests passed.");
+finish("All public-page content/regression tests passed.");

@@ -1,20 +1,18 @@
-import { SemanticStatusBadge, type SemanticStateKey } from "@noor/ui";
+import {
+  FINDING_SEVERITY_DISPLAY,
+  FINDING_STATUS_DISPLAY,
+  PIPELINE_RUN_STATUS_DISPLAY,
+  createSeverityBadge,
+  createStatusBadge,
+  type StatusDisplay,
+} from "@/lib/ui/status-badge";
 import type { ChunkingRunStatus, ChunkingReviewStatus, ChunkReviewStatus, ChunkFindingSeverity, ChunkFindingStatus, ChunkFindingType } from "@/lib/chunking/queries";
 
-const RUN_STATUS_DISPLAY: Record<ChunkingRunStatus, { state: SemanticStateKey; label: string }> = {
-  running: { state: "processing", label: "Running" },
-  succeeded: { state: "verified", label: "Succeeded" },
-  failed: { state: "critical", label: "Failed" },
-  invalidated: { state: "withdrawn", label: "Invalidated" },
-  reused: { state: "informational", label: "Reused" },
-};
+const RUN_STATUS_DISPLAY: Record<ChunkingRunStatus, StatusDisplay> = PIPELINE_RUN_STATUS_DISPLAY;
 
-export function ChunkingRunStatusBadge({ status, className }: { status: ChunkingRunStatus; className?: string }) {
-  const display = RUN_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const ChunkingRunStatusBadge = createStatusBadge(RUN_STATUS_DISPLAY);
 
-const REVIEW_STATUS_DISPLAY: Record<ChunkingReviewStatus, { state: SemanticStateKey; label: string }> = {
+const REVIEW_STATUS_DISPLAY: Record<ChunkingReviewStatus, StatusDisplay> = {
   pending_review: { state: "inactive", label: "Pending Review" },
   in_review: { state: "processing", label: "In Review" },
   accepted: { state: "verified", label: "Accepted" },
@@ -28,12 +26,9 @@ const REVIEW_STATUS_DISPLAY: Record<ChunkingReviewStatus, { state: SemanticState
   invalidated: { state: "withdrawn", label: "Invalidated" },
 };
 
-export function ChunkingReviewStatusBadge({ status, className }: { status: ChunkingReviewStatus; className?: string }) {
-  const display = REVIEW_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const ChunkingReviewStatusBadge = createStatusBadge(REVIEW_STATUS_DISPLAY);
 
-const CHUNK_REVIEW_STATUS_DISPLAY: Record<ChunkReviewStatus, { state: SemanticStateKey; label: string }> = {
+const CHUNK_REVIEW_STATUS_DISPLAY: Record<ChunkReviewStatus, StatusDisplay> = {
   unreviewed: { state: "inactive", label: "Unreviewed" },
   reviewed_clear: { state: "verified", label: "Reviewed — Clear" },
   reviewed_with_findings: { state: "warning", label: "Reviewed — Findings" },
@@ -41,35 +36,11 @@ const CHUNK_REVIEW_STATUS_DISPLAY: Record<ChunkReviewStatus, { state: SemanticSt
   rejected: { state: "critical", label: "Rejected" },
 };
 
-export function ChunkReviewStatusBadge({ status, className }: { status: ChunkReviewStatus; className?: string }) {
-  const display = CHUNK_REVIEW_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const ChunkReviewStatusBadge = createStatusBadge(CHUNK_REVIEW_STATUS_DISPLAY);
 
-const FINDING_SEVERITY_DISPLAY: Record<ChunkFindingSeverity, { state: SemanticStateKey; label: string }> = {
-  informational: { state: "informational", label: "Informational" },
-  minor: { state: "underReview", label: "Minor" },
-  major: { state: "warning", label: "Major" },
-  critical: { state: "critical", label: "Critical" },
-};
+export const ChunkFindingSeverityBadge = createSeverityBadge<ChunkFindingSeverity>(FINDING_SEVERITY_DISPLAY);
 
-export function ChunkFindingSeverityBadge({ severity, className }: { severity: ChunkFindingSeverity; className?: string }) {
-  const display = FINDING_SEVERITY_DISPLAY[severity];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
-
-const FINDING_STATUS_DISPLAY: Record<ChunkFindingStatus, { state: SemanticStateKey; label: string }> = {
-  open: { state: "warning", label: "Open" },
-  acknowledged: { state: "underReview", label: "Acknowledged" },
-  resolved: { state: "verified", label: "Resolved" },
-  accepted_risk: { state: "informational", label: "Risk Accepted" },
-  dismissed: { state: "inactive", label: "Dismissed" },
-};
-
-export function ChunkFindingStatusBadge({ status, className }: { status: ChunkFindingStatus; className?: string }) {
-  const display = FINDING_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const ChunkFindingStatusBadge = createStatusBadge<ChunkFindingStatus>(FINDING_STATUS_DISPLAY);
 
 export const CHUNK_FINDING_TYPE_LABELS: Record<ChunkFindingType, string> = {
   missing_content: "Missing content",
