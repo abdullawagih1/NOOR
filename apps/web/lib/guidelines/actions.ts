@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/auth/context";
 import { PERMISSIONS } from "@/lib/auth/permissions";
+import { sanitizeRouteId } from "@/lib/auth/redirect";
 import { toGuidelineRegistryError } from "@/lib/guidelines/errors";
 import {
   clinicalDomainCreateSchema,
@@ -181,7 +182,7 @@ export async function updateGuidelineDraftAction(formData: FormData): Promise<vo
 
 export async function createGuidelineVersionAction(formData: FormData): Promise<void> {
   await requirePermission(PERMISSIONS.GUIDELINES_CREATE);
-  const guidelineId = text(formData, "guidelineId");
+  const guidelineId = sanitizeRouteId(text(formData, "guidelineId"));
   const returnTo = `/knowledge/guidelines/${guidelineId}`;
 
   const parsed = guidelineVersionCreateSchema.safeParse({
@@ -232,7 +233,7 @@ export async function createGuidelineVersionAction(formData: FormData): Promise<
 export async function updateGuidelineVersionDraftAction(formData: FormData): Promise<void> {
   await requirePermission(PERMISSIONS.GUIDELINES_UPDATE_DRAFT);
   const id = text(formData, "id");
-  const guidelineId = text(formData, "guidelineId");
+  const guidelineId = sanitizeRouteId(text(formData, "guidelineId"));
   const returnTo = `/knowledge/guidelines/${guidelineId}`;
 
   const parsed = guidelineVersionUpdateSchema.safeParse({
@@ -323,7 +324,7 @@ async function runTransition(
 ): Promise<void> {
   await requirePermission(permission);
   const versionId = text(formData, "versionId");
-  const guidelineId = text(formData, "guidelineId");
+  const guidelineId = sanitizeRouteId(text(formData, "guidelineId"));
   const returnTo = `/knowledge/guidelines/${guidelineId}`;
 
   const parsed = lifecycleTransitionSchema.safeParse({
@@ -361,7 +362,7 @@ export async function returnGuidelineVersionToDraftAction(formData: FormData): P
   // transition. See migration 0005, transition_guideline_version.
   await requirePermission(PERMISSIONS.GUIDELINES_REVIEW);
   const versionId = text(formData, "versionId");
-  const guidelineId = text(formData, "guidelineId");
+  const guidelineId = sanitizeRouteId(text(formData, "guidelineId"));
   const returnTo = `/knowledge/guidelines/${guidelineId}`;
 
   const parsed = lifecycleTransitionSchema.safeParse({

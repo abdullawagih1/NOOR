@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/auth/context";
 import { PERMISSIONS } from "@/lib/auth/permissions";
+import { sanitizeRouteId } from "@/lib/auth/redirect";
 import { toOcrReviewError, OcrReviewError } from "@/lib/ocr/errors";
 import {
   ocrRequestCreateSchema,
@@ -57,7 +58,7 @@ function ocrReviewDetailPath(ocrReviewId: string): string {
 export async function createOcrRequestAction(formData: FormData): Promise<void> {
   await requirePermission(PERMISSIONS.GUIDELINE_OCR_CREATE);
   const parsed = ocrRequestCreateSchema.safeParse({ extractionReviewId: text(formData, "extractionReviewId") });
-  const guidelineId = text(formData, "guidelineId");
+  const guidelineId = sanitizeRouteId(text(formData, "guidelineId"));
   const returnTo = guidelineId ? `/knowledge/guidelines/${guidelineId}` : OCR_REVIEW_QUEUE_PATH;
   if (!parsed.success) withError(returnTo, parsed.error.issues[0]?.message ?? "Invalid request.");
 
@@ -87,7 +88,7 @@ export async function cancelOcrRequestAction(formData: FormData): Promise<void> 
     ocrRequestId: text(formData, "ocrRequestId"),
     reason: text(formData, "reason"),
   });
-  const guidelineId = text(formData, "guidelineId");
+  const guidelineId = sanitizeRouteId(text(formData, "guidelineId"));
   const returnTo = guidelineId ? `/knowledge/guidelines/${guidelineId}` : OCR_REVIEW_QUEUE_PATH;
   if (!parsed.success) withError(returnTo, parsed.error.issues[0]?.message ?? "A reason is required.");
 
@@ -107,7 +108,7 @@ export async function cancelOcrRequestAction(formData: FormData): Promise<void> 
 export async function createOcrReviewAction(formData: FormData): Promise<void> {
   await requirePermission(PERMISSIONS.GUIDELINE_OCR_CREATE);
   const ocrRequestId = text(formData, "ocrRequestId");
-  const guidelineId = text(formData, "guidelineId");
+  const guidelineId = sanitizeRouteId(text(formData, "guidelineId"));
   const returnTo = guidelineId ? `/knowledge/guidelines/${guidelineId}` : OCR_REVIEW_QUEUE_PATH;
 
   const supabase = await createClient();
@@ -142,7 +143,7 @@ export async function assignOcrReviewerAction(formData: FormData): Promise<void>
 
 export async function claimOcrReviewAction(formData: FormData): Promise<void> {
   await requirePermission(PERMISSIONS.GUIDELINE_OCR_REVIEW);
-  const ocrReviewId = text(formData, "ocrReviewId");
+  const ocrReviewId = sanitizeRouteId(text(formData, "ocrReviewId"));
   const returnTo = ocrReviewDetailPath(ocrReviewId);
 
   const supabase = await createClient();
@@ -155,7 +156,7 @@ export async function claimOcrReviewAction(formData: FormData): Promise<void> {
 
 export async function startOcrReviewAction(formData: FormData): Promise<void> {
   await requirePermission(PERMISSIONS.GUIDELINE_OCR_REVIEW);
-  const ocrReviewId = text(formData, "ocrReviewId");
+  const ocrReviewId = sanitizeRouteId(text(formData, "ocrReviewId"));
   const returnTo = ocrReviewDetailPath(ocrReviewId);
 
   const supabase = await createClient();

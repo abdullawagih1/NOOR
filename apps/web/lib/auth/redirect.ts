@@ -39,6 +39,24 @@ export function sanitizeNextPath(next: string | null | undefined): string {
   return next;
 }
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Restricts a caller-supplied identifier that is about to be interpolated
+ * into a redirect target (`/knowledge/guidelines/${id}`) to a real UUID.
+ *
+ * Every such identifier is a database UUID, so anything else is already
+ * invalid input; returning "" keeps the resulting path inside its own
+ * route prefix instead of letting `../`, a backslash, or a query/fragment
+ * character reshape the destination. `sanitizeNextPath` protects paths the
+ * caller supplies whole; this protects paths the server builds from caller
+ * input.
+ */
+export function sanitizeRouteId(value: string | null | undefined): string {
+  if (!value) return "";
+  return UUID_PATTERN.test(value) ? value : "";
+}
+
 /**
  * The 4 permission-gated workspace roots (LX-1.2 mission §23), in the
  * priority order used to pick a default workspace when the caller

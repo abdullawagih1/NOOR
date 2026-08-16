@@ -126,7 +126,7 @@ def _make_processor(monkeypatch, client, source_pdf_bytes: bytes):
         pipeline_version="pdf-text-v1",
         configuration_version="1",
         extractor_name="pypdf",
-        extractor_version="6.14.2",
+        extractor_version="6.15.0",
         max_seconds=30.0,
     )
     return processor, uploaded

@@ -74,7 +74,7 @@ race_worker() {
   docker exec -i "$CONTAINER" psql -U postgres -d "$DB" \
     -v job_id="$job_id" -v worker_name="$worker_name" -v lease_token="$token" -v sha256="$SHA256" -v config_version="$CONFIGURATION_VERSION" <<'SQL' > "$out_file" 2>&1
 select out_extraction_run_id, out_status, out_reused
-  from create_document_extraction_run(:'job_id', :'worker_name', :'lease_token', :'sha256', 1000, 'pdf-text-v1', :'config_version', 'pypdf', '6.14.2');
+  from create_document_extraction_run(:'job_id', :'worker_name', :'lease_token', :'sha256', 1000, 'pdf-text-v1', :'config_version', 'pypdf', '6.15.0');
 \gset run_
 -- A genuinely concurrent race can legitimately resolve BEFORE this
 -- worker even reaches this point (the other worker's entire
@@ -115,11 +115,11 @@ cat "$WORKDIR/worker2.log"
 
 echo "=== Verifying exactly one succeeded run at the shared identity ==="
 SUCCEEDED_COUNT=$(docker exec "$CONTAINER" psql -U postgres -d "$DB" -tAc \
-  "select count(*) from document_extraction_runs where source_sha256 = '$SHA256' and pipeline_version = 'pdf-text-v1' and configuration_version = '$CONFIGURATION_VERSION' and extractor_name = 'pypdf' and extractor_version = '6.14.2' and status = 'succeeded';")
+  "select count(*) from document_extraction_runs where source_sha256 = '$SHA256' and pipeline_version = 'pdf-text-v1' and configuration_version = '$CONFIGURATION_VERSION' and extractor_name = 'pypdf' and extractor_version = '6.15.0' and status = 'succeeded';")
 TOTAL_RUNS=$(docker exec "$CONTAINER" psql -U postgres -d "$DB" -tAc \
-  "select count(*) from document_extraction_runs where source_sha256 = '$SHA256' and pipeline_version = 'pdf-text-v1' and configuration_version = '$CONFIGURATION_VERSION' and extractor_name = 'pypdf' and extractor_version = '6.14.2';")
+  "select count(*) from document_extraction_runs where source_sha256 = '$SHA256' and pipeline_version = 'pdf-text-v1' and configuration_version = '$CONFIGURATION_VERSION' and extractor_name = 'pypdf' and extractor_version = '6.15.0';")
 INVALIDATED_COUNT=$(docker exec "$CONTAINER" psql -U postgres -d "$DB" -tAc \
-  "select count(*) from document_extraction_runs where source_sha256 = '$SHA256' and pipeline_version = 'pdf-text-v1' and configuration_version = '$CONFIGURATION_VERSION' and extractor_name = 'pypdf' and extractor_version = '6.14.2' and status = 'invalidated';")
+  "select count(*) from document_extraction_runs where source_sha256 = '$SHA256' and pipeline_version = 'pdf-text-v1' and configuration_version = '$CONFIGURATION_VERSION' and extractor_name = 'pypdf' and extractor_version = '6.15.0' and status = 'invalidated';")
 
 echo "succeeded runs at this identity: $SUCCEEDED_COUNT (expected exactly 1)"
 echo "total runs at this identity:     $TOTAL_RUNS (1 or 2 are both valid outcomes — see below)"

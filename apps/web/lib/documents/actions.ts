@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/auth/context";
 import { PERMISSIONS } from "@/lib/auth/permissions";
+import { sanitizeRouteId } from "@/lib/auth/redirect";
 import { getPublicEnv } from "@/lib/env/public";
 import { toDocumentIntakeError, DocumentIntakeError } from "@/lib/documents/errors";
 import {
@@ -212,7 +213,7 @@ function withError(path: string, message: string): never {
 
 export async function cancelUploadSessionAction(formData: FormData): Promise<void> {
   await requirePermission(PERMISSIONS.GUIDELINE_DOCUMENTS_UPLOAD);
-  const guidelineId = text(formData, "guidelineId");
+  const guidelineId = sanitizeRouteId(text(formData, "guidelineId"));
   const returnTo = `/knowledge/guidelines/${guidelineId}`;
 
   const parsed = cancelUploadSessionSchema.safeParse({
@@ -235,7 +236,7 @@ export async function cancelUploadSessionAction(formData: FormData): Promise<voi
 
 export async function quarantineGuidelineSourceDocumentAction(formData: FormData): Promise<void> {
   await requirePermission(PERMISSIONS.GUIDELINE_DOCUMENTS_REJECT);
-  const guidelineId = text(formData, "guidelineId");
+  const guidelineId = sanitizeRouteId(text(formData, "guidelineId"));
   const returnTo = `/knowledge/guidelines/${guidelineId}`;
 
   const parsed = quarantineDocumentSchema.safeParse({
@@ -258,7 +259,7 @@ export async function quarantineGuidelineSourceDocumentAction(formData: FormData
 
 export async function cancelProcessingJobAction(formData: FormData): Promise<void> {
   await requirePermission(PERMISSIONS.GUIDELINE_PROCESSING_JOBS_CANCEL);
-  const guidelineId = text(formData, "guidelineId");
+  const guidelineId = sanitizeRouteId(text(formData, "guidelineId"));
   const returnTo = `/knowledge/guidelines/${guidelineId}`;
 
   const parsed = jobCancellationSchema.safeParse({

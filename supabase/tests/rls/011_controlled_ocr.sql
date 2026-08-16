@@ -137,7 +137,7 @@ begin
   perform start_document_processing_job(v_job_id, 'noor-worker-ocr-test', v_token);
 
   select * into v_run from create_document_extraction_run(
-    v_job_id, 'noor-worker-ocr-test', v_token, repeat('9', 63) || '1', 1000, 'pdf-text-v1', '1', 'pypdf', '6.14.2', gen_random_uuid()
+    v_job_id, 'noor-worker-ocr-test', v_token, repeat('9', 63) || '1', 1000, 'pdf-text-v1', '1', 'pypdf', '6.15.0', gen_random_uuid()
   );
 
   for i in 1..3 loop
@@ -741,7 +741,7 @@ begin
   perform start_document_processing_job(v_job_id, 'noor-worker-ocr-test-2', v_token);
 
   select * into v_run from create_document_extraction_run(
-    v_job_id, 'noor-worker-ocr-test-2', v_token, repeat('8', 63) || '2', 1000, 'pdf-text-v1', '1', 'pypdf', '6.14.2', gen_random_uuid()
+    v_job_id, 'noor-worker-ocr-test-2', v_token, repeat('8', 63) || '2', 1000, 'pdf-text-v1', '1', 'pypdf', '6.15.0', gen_random_uuid()
   );
 
   insert into document_extraction_pages (

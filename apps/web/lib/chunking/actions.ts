@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/auth/context";
 import { PERMISSIONS } from "@/lib/auth/permissions";
+import { sanitizeRouteId } from "@/lib/auth/redirect";
 import { toChunkingReviewError } from "@/lib/chunking/errors";
 import {
   chunkingJobCreateSchema,
@@ -45,7 +46,7 @@ function chunkingReviewDetailPath(chunkingReviewId: string): string {
 export async function createChunkingJobAction(formData: FormData): Promise<void> {
   await requirePermission(PERMISSIONS.GUIDELINE_CHUNKING_CREATE);
   const parsed = chunkingJobCreateSchema.safeParse({ sourceDocumentId: text(formData, "sourceDocumentId") });
-  const guidelineId = text(formData, "guidelineId");
+  const guidelineId = sanitizeRouteId(text(formData, "guidelineId"));
   const returnTo = guidelineId ? `/knowledge/guidelines/${guidelineId}` : CHUNKING_REVIEW_QUEUE_PATH;
   if (!parsed.success) withError(returnTo, parsed.error.issues[0]?.message ?? "Invalid request.");
 
@@ -64,7 +65,7 @@ export async function createChunkingJobAction(formData: FormData): Promise<void>
 export async function createChunkingReviewAction(formData: FormData): Promise<void> {
   await requirePermission(PERMISSIONS.GUIDELINE_CHUNKING_CREATE);
   const chunkingRunId = text(formData, "chunkingRunId");
-  const guidelineId = text(formData, "guidelineId");
+  const guidelineId = sanitizeRouteId(text(formData, "guidelineId"));
   const returnTo = guidelineId ? `/knowledge/guidelines/${guidelineId}` : CHUNKING_REVIEW_QUEUE_PATH;
 
   const supabase = await createClient();
@@ -99,7 +100,7 @@ export async function assignChunkingReviewerAction(formData: FormData): Promise<
 
 export async function claimChunkingReviewAction(formData: FormData): Promise<void> {
   await requirePermission(PERMISSIONS.GUIDELINE_CHUNKING_REVIEW);
-  const chunkingReviewId = text(formData, "chunkingReviewId");
+  const chunkingReviewId = sanitizeRouteId(text(formData, "chunkingReviewId"));
   const returnTo = chunkingReviewDetailPath(chunkingReviewId);
 
   const supabase = await createClient();
@@ -112,7 +113,7 @@ export async function claimChunkingReviewAction(formData: FormData): Promise<voi
 
 export async function startChunkingReviewAction(formData: FormData): Promise<void> {
   await requirePermission(PERMISSIONS.GUIDELINE_CHUNKING_REVIEW);
-  const chunkingReviewId = text(formData, "chunkingReviewId");
+  const chunkingReviewId = sanitizeRouteId(text(formData, "chunkingReviewId"));
   const returnTo = chunkingReviewDetailPath(chunkingReviewId);
 
   const supabase = await createClient();
@@ -256,7 +257,7 @@ export async function invalidateChunkingRunAction(formData: FormData): Promise<v
     chunkingRunId: text(formData, "chunkingRunId"),
     reason: text(formData, "reason"),
   });
-  const guidelineId = text(formData, "guidelineId");
+  const guidelineId = sanitizeRouteId(text(formData, "guidelineId"));
   const returnTo = guidelineId ? `/knowledge/guidelines/${guidelineId}` : CHUNKING_REVIEW_QUEUE_PATH;
   if (!parsed.success) withError(returnTo, parsed.error.issues[0]?.message ?? "A reason is required.");
 
