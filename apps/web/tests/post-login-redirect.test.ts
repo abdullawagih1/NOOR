@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { resolvePostLoginDestination, resolveDefaultWorkspacePath } from "../lib/auth/redirect";
 import { PERMISSIONS } from "../lib/auth/permissions";
+import { check, finish } from "./harness";
 
 /**
  * LX-1.2 mission §24's login routing test matrix, expressed against
@@ -10,18 +11,6 @@ import { PERMISSIONS } from "../lib/auth/permissions";
  * completing a real sign-in) is recorded separately in
  * docs/verification/lx-1-2-production-integration.md.
  */
-
-let failures = 0;
-
-function check(name: string, fn: () => void) {
-  try {
-    fn();
-    console.log(`PASS  ${name}`);
-  } catch (err) {
-    failures += 1;
-    console.log(`FAIL  ${name} — ${(err as Error).message}`);
-  }
-}
 
 const CLINICIAN = { kind: "authorized" as const, permissionKeys: [PERMISSIONS.WORKSPACE_CLINICIAN_ACCESS] };
 const ADMIN = { kind: "authorized" as const, permissionKeys: [PERMISSIONS.WORKSPACE_ADMIN_ACCESS] };
@@ -99,8 +88,4 @@ check("resolveDefaultWorkspacePath maps each workspace-access permission to its 
   assert.equal(resolveDefaultWorkspacePath([PERMISSIONS.GUIDELINES_READ_ACTIVE]), null);
 });
 
-if (failures > 0) {
-  console.log(`\n${failures} test(s) failed.`);
-  process.exit(1);
-}
-console.log("\nAll post-login redirect resolver tests passed.");
+finish("All post-login redirect resolver tests passed.");

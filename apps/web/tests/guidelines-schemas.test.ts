@@ -7,18 +7,7 @@ import {
   guidelineReviewSubmitSchema,
   lifecycleTransitionSchema,
 } from "../lib/guidelines/schemas";
-
-let failures = 0;
-
-function check(name: string, fn: () => void) {
-  try {
-    fn();
-    console.log(`PASS  ${name}`);
-  } catch (err) {
-    failures += 1;
-    console.log(`FAIL  ${name} — ${(err as Error).message}`);
-  }
-}
+import { check, finish } from "./harness";
 
 const ORG_ID = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
 const DOMAIN_ID = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
@@ -124,8 +113,4 @@ check("lifecycleTransitionSchema rejects an unknown target status", () => {
   assert.equal(result.success, false);
 });
 
-if (failures > 0) {
-  console.log(`\n${failures} test(s) failed.`);
-  process.exit(1);
-}
-console.log("\nAll guideline registry schema tests passed.");
+finish("All guideline registry schema tests passed.");

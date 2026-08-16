@@ -1,17 +1,6 @@
 import assert from "node:assert/strict";
 import { sanitizeNextPath } from "../lib/auth/redirect";
-
-let failures = 0;
-
-function check(name: string, fn: () => void) {
-  try {
-    fn();
-    console.log(`PASS  ${name}`);
-  } catch (err) {
-    failures += 1;
-    console.log(`FAIL  ${name} — ${(err as Error).message}`);
-  }
-}
+import { check, finish } from "./harness";
 
 check("empty/undefined/null next falls back to /", () => {
   assert.equal(sanitizeNextPath(undefined), "/");
@@ -71,8 +60,4 @@ check("LX-1.3: a malformed URI sequence never throws, always fails closed", () =
   assert.equal(sanitizeNextPath("/%zz"), "/%zz");
 });
 
-if (failures > 0) {
-  console.log(`\n${failures} test(s) failed.`);
-  process.exit(1);
-}
-console.log("\nAll redirect-safety tests passed.");
+finish("All redirect-safety tests passed.");

@@ -3,18 +3,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { MAX_UPLOAD_SIZE_BYTES } from "../lib/documents/config";
-
-let failures = 0;
-
-function check(name: string, fn: () => void) {
-  try {
-    fn();
-    console.log(`PASS  ${name}`);
-  } catch (err) {
-    failures += 1;
-    console.log(`FAIL  ${name} — ${(err as Error).message}`);
-  }
-}
+import { check, finish } from "./harness";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const migrationPath = path.resolve(here, "../../../supabase/migrations/0006_secure_guideline_document_intake.sql");
@@ -28,8 +17,4 @@ check("MAX_UPLOAD_SIZE_BYTES matches the hardcoded limit in migration 0006", () 
   );
 });
 
-if (failures > 0) {
-  console.log(`\n${failures} test(s) failed.`);
-  process.exit(1);
-}
-console.log("\nAll document-intake config consistency tests passed.");
+finish("All document-intake config consistency tests passed.");

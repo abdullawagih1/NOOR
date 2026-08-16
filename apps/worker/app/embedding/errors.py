@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from app.pipeline_errors import PipelineError
+
 RETRYABLE_BY_ERROR_CODE: dict[str, bool] = {
     "embedding_configuration_not_approved": False,
     "embedding_input_not_ready": False,
@@ -42,18 +44,6 @@ ALL_ERROR_CODES = frozenset(RETRYABLE_BY_ERROR_CODE.keys())
 
 
 @dataclass
-class EmbeddingError(Exception):
-    error_code: str
-    message_safe: str
-    error_class: str | None = None
-
-    def __post_init__(self) -> None:
-        if self.error_code not in ALL_ERROR_CODES:
-            raise ValueError(f"unknown embedding error_code: {self.error_code!r}")
-        if self.error_class is None:
-            self.error_class = self.error_code
-        super().__init__(self.message_safe)
-
-    @property
-    def retryable(self) -> bool:
-        return RETRYABLE_BY_ERROR_CODE[self.error_code]
+class EmbeddingError(PipelineError):
+    domain_label = "embedding"
+    retryable_by_error_code = RETRYABLE_BY_ERROR_CODE

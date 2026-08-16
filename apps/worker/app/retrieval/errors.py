@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from app.pipeline_errors import PipelineError
+
 RETRYABLE_BY_ERROR_CODE: dict[str, bool] = {
     "evaluation_job_context_not_found": False,  # structurally shouldn't happen; not a transient condition
     "dataset_not_frozen": False,
@@ -24,18 +26,6 @@ ALL_ERROR_CODES = frozenset(RETRYABLE_BY_ERROR_CODE.keys())
 
 
 @dataclass
-class RetrievalEvaluationError(Exception):
-    error_code: str
-    message_safe: str
-    error_class: str | None = None
-
-    def __post_init__(self) -> None:
-        if self.error_code not in ALL_ERROR_CODES:
-            raise ValueError(f"unknown retrieval evaluation error_code: {self.error_code!r}")
-        if self.error_class is None:
-            self.error_class = self.error_code
-        super().__init__(self.message_safe)
-
-    @property
-    def retryable(self) -> bool:
-        return RETRYABLE_BY_ERROR_CODE[self.error_code]
+class RetrievalEvaluationError(PipelineError):
+    domain_label = "retrieval evaluation"
+    retryable_by_error_code = RETRYABLE_BY_ERROR_CODE

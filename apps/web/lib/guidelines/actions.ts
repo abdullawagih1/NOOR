@@ -18,20 +18,13 @@ import {
   lifecycleTransitionSchema,
   type LifecycleStatus,
 } from "@/lib/guidelines/schemas";
+import { checkbox, text, withError } from "@/lib/forms/form-data";
 
-function text(formData: FormData, key: string): string {
-  return String(formData.get(key) ?? "").trim();
-}
-function optionalText(formData: FormData, key: string): string {
-  return text(formData, key);
-}
-function checkbox(formData: FormData, key: string): boolean {
-  return formData.get(key) === "on" || formData.get(key) === "true";
-}
-
-function withError(path: string, message: string): never {
-  redirect(`${path}?error=${encodeURIComponent(message)}`);
-}
+/**
+ * Guidelines schemas accept empty strings for their optional fields, so an
+ * "optional" read here is just the trimmed value — not undefined.
+ */
+const optionalText = text;
 
 // ---------------------------------------------------------------------------
 // Clinical domains

@@ -16,12 +16,24 @@ the same representation the model already computed in.
 """
 from __future__ import annotations
 
-import hashlib
-import json
 import struct
-from typing import Any, Sequence
+from typing import Sequence
+
+from app.checksums import canonical_json_bytes, compute_json_checksum, compute_text_checksum, sha256_hex
 
 VECTOR_SERIALIZATION_VERSION = "vector_serialization_v1"
+
+__all__ = [
+    "VECTOR_SERIALIZATION_VERSION",
+    "canonical_bytes",
+    "canonical_vector_bytes",
+    "compute_artifact_checksum",
+    "compute_manifest_checksum",
+    "compute_text_checksum",
+    "compute_vector_checksum",
+    "compute_vector_norm",
+    "vector_to_pgvector_literal",
+]
 
 
 def canonical_vector_bytes(values: Sequence[float]) -> bytes:
@@ -29,31 +41,23 @@ def canonical_vector_bytes(values: Sequence[float]) -> bytes:
 
 
 def compute_vector_checksum(values: Sequence[float]) -> str:
-    return hashlib.sha256(canonical_vector_bytes(values)).hexdigest()
+    return sha256_hex(canonical_vector_bytes(values))
 
 
 def compute_vector_norm(values: Sequence[float]) -> float:
     return sum(v * v for v in values) ** 0.5
 
 
-def compute_text_checksum(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
-def _canonical_json_bytes(value: Any) -> bytes:
-    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-
-
 def compute_manifest_checksum(manifest: dict) -> str:
-    return hashlib.sha256(_canonical_json_bytes(manifest)).hexdigest()
+    return compute_json_checksum(manifest)
 
 
 def compute_artifact_checksum(artifact: dict) -> str:
-    return hashlib.sha256(_canonical_json_bytes(artifact)).hexdigest()
+    return compute_json_checksum(artifact)
 
 
 def canonical_bytes(value: dict) -> bytes:
-    return _canonical_json_bytes(value)
+    return canonical_json_bytes(value)
 
 
 def vector_to_pgvector_literal(values: Sequence[float]) -> str:

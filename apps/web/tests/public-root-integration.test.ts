@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { check, finish } from "./harness";
 
 /**
  * Source-level regression checks for the LX-1.2 root-route
@@ -10,18 +11,6 @@ import { join } from "node:path";
  * CSS. Same lightweight source-check pattern as every other test file
  * in this directory.
  */
-
-let failures = 0;
-
-function check(name: string, fn: () => void) {
-  try {
-    fn();
-    console.log(`PASS  ${name}`);
-  } catch (err) {
-    failures += 1;
-    console.log(`FAIL  ${name} — ${(err as Error).message}`);
-  }
-}
 
 const appDir = join(__dirname, "..", "app");
 const read = (relativePath: string) => readFileSync(join(appDir, relativePath), "utf-8");
@@ -70,8 +59,4 @@ check("the internal /design/cinematic-landing route renders the same production 
   assert.doesNotMatch(designRoute, /SCENES\.map/);
 });
 
-if (failures > 0) {
-  console.log(`\n${failures} test(s) failed.`);
-  process.exit(1);
-}
-console.log("\nAll public-root integration tests passed.");
+finish("All public-root integration tests passed.");

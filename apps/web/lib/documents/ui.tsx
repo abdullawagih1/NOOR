@@ -1,4 +1,4 @@
-import { SemanticStatusBadge, type SemanticStateKey } from "@noor/ui";
+import { createStatusBadge, type StatusDisplay } from "@/lib/ui/status-badge";
 import type {
   DocumentStatus,
   ProcessingJobStatus,
@@ -7,7 +7,7 @@ import type {
   ExtractionPageStatus,
 } from "@/lib/documents/queries";
 
-const DOCUMENT_STATUS_DISPLAY: Record<DocumentStatus, { state: SemanticStateKey; label: string }> = {
+const DOCUMENT_STATUS_DISPLAY: Record<DocumentStatus, StatusDisplay> = {
   pending_upload: { state: "inactive", label: "Pending Upload" },
   uploaded: { state: "processing", label: "Uploaded" },
   verified: { state: "underReview", label: "Verified" },
@@ -16,12 +16,9 @@ const DOCUMENT_STATUS_DISPLAY: Record<DocumentStatus, { state: SemanticStateKey;
   quarantined: { state: "withdrawn", label: "Quarantined" },
 };
 
-export function DocumentStatusBadge({ status, className }: { status: DocumentStatus; className?: string }) {
-  const display = DOCUMENT_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const DocumentStatusBadge = createStatusBadge(DOCUMENT_STATUS_DISPLAY);
 
-const JOB_STATUS_DISPLAY: Record<ProcessingJobStatus, { state: SemanticStateKey; label: string }> = {
+const JOB_STATUS_DISPLAY: Record<ProcessingJobStatus, StatusDisplay> = {
   queued: { state: "queued", label: "Queued" },
   claimed: { state: "processing", label: "Claimed" },
   processing: { state: "processing", label: "Processing" },
@@ -32,12 +29,9 @@ const JOB_STATUS_DISPLAY: Record<ProcessingJobStatus, { state: SemanticStateKey;
   dead_lettered: { state: "deadLettered", label: "Dead-lettered" },
 };
 
-export function JobStatusBadge({ status, className }: { status: ProcessingJobStatus; className?: string }) {
-  const display = JOB_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const JobStatusBadge = createStatusBadge(JOB_STATUS_DISPLAY);
 
-const ATTEMPT_STATUS_DISPLAY: Record<ProcessingAttemptStatus, { state: SemanticStateKey; label: string }> = {
+const ATTEMPT_STATUS_DISPLAY: Record<ProcessingAttemptStatus, StatusDisplay> = {
   started: { state: "processing", label: "Started" },
   succeeded: { state: "verified", label: "Succeeded" },
   retryable_failure: { state: "underReview", label: "Retryable Failure" },
@@ -47,29 +41,23 @@ const ATTEMPT_STATUS_DISPLAY: Record<ProcessingAttemptStatus, { state: SemanticS
   abandoned: { state: "withdrawn", label: "Abandoned" },
 };
 
-export function AttemptStatusBadge({ status, className }: { status: ProcessingAttemptStatus; className?: string }) {
-  const display = ATTEMPT_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const AttemptStatusBadge = createStatusBadge(ATTEMPT_STATUS_DISPLAY);
 
 /** Jobs are cancellable only while queued or waiting for their next retry (mirrors the DB-enforced allowed source statuses in cancel_processing_job). */
 export function isJobCancellable(status: ProcessingJobStatus): boolean {
   return status === "queued" || status === "retry_scheduled";
 }
 
-const EXTRACTION_RUN_STATUS_DISPLAY: Record<ExtractionRunStatus, { state: SemanticStateKey; label: string }> = {
+const EXTRACTION_RUN_STATUS_DISPLAY: Record<ExtractionRunStatus, StatusDisplay> = {
   running: { state: "processing", label: "Extracting" },
   succeeded: { state: "verified", label: "Extracted" },
   failed: { state: "critical", label: "Extraction Failed" },
   invalidated: { state: "withdrawn", label: "Invalidated" },
 };
 
-export function ExtractionRunStatusBadge({ status, className }: { status: ExtractionRunStatus; className?: string }) {
-  const display = EXTRACTION_RUN_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const ExtractionRunStatusBadge = createStatusBadge(EXTRACTION_RUN_STATUS_DISPLAY);
 
-const EXTRACTION_PAGE_STATUS_DISPLAY: Record<ExtractionPageStatus, { state: SemanticStateKey; label: string }> = {
+const EXTRACTION_PAGE_STATUS_DISPLAY: Record<ExtractionPageStatus, StatusDisplay> = {
   text_extracted: { state: "verified", label: "Text Extracted" },
   blank_page: { state: "inactive", label: "Blank Page" },
   no_text_layer: { state: "underReview", label: "No Text Layer" },
@@ -78,10 +66,7 @@ const EXTRACTION_PAGE_STATUS_DISPLAY: Record<ExtractionPageStatus, { state: Sema
   failed: { state: "critical", label: "Failed" },
 };
 
-export function ExtractionPageStatusBadge({ status, className }: { status: ExtractionPageStatus; className?: string }) {
-  const display = EXTRACTION_PAGE_STATUS_DISPLAY[status];
-  return <SemanticStatusBadge state={display.state} labelOverride={display.label} className={className} />;
-}
+export const ExtractionPageStatusBadge = createStatusBadge(EXTRACTION_PAGE_STATUS_DISPLAY);
 
 export function formatBytes(bytes: number | null | undefined): string {
   if (bytes === null || bytes === undefined) return "—";

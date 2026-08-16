@@ -23,21 +23,7 @@ import {
   failureAnnotationCreateSchema,
   failureAnnotationUpdateSchema,
 } from "@/lib/retrieval-evaluation/schemas";
-
-function text(formData: FormData, key: string): string {
-  return String(formData.get(key) ?? "").trim();
-}
-function optionalText(formData: FormData, key: string): string | undefined {
-  const value = text(formData, key);
-  return value.length > 0 ? value : undefined;
-}
-function checkbox(formData: FormData, key: string): boolean {
-  return formData.get(key) === "on" || formData.get(key) === "true";
-}
-
-function withError(path: string, message: string): never {
-  redirect(`${path}?error=${encodeURIComponent(message)}`);
-}
+import { checkbox, optionalText, text, withError } from "@/lib/forms/form-data";
 
 const QUEUE_PATH = "/quality/retrieval-evaluation";
 function datasetDetailPath(datasetId: string): string {
