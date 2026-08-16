@@ -18,6 +18,7 @@ import {
 } from "@/lib/documents/schemas";
 import { MAX_UPLOAD_SIZE_BYTES } from "@/lib/documents/config";
 import { computeFileFactsFromStream } from "@/lib/documents/streamVerification";
+import { logServerError } from "@/lib/observability/log";
 
 export interface UploadAuthorization {
   uploadSessionId: string;
@@ -187,11 +188,21 @@ export async function completeGuidelineUploadAction(uploadSessionId: string): Pr
     duplicate_of_document_id: string | null;
   };
 
-  const { data: version } = await supabase
+  // Only used to target cache revalidation — the registration itself has
+  // already committed, so a failure here must not fail the action; it is
+  // logged instead of dropped, since the visible symptom (a stale document
+  // list) otherwise has no explanation anywhere.
+  const { data: version, error: versionError } = await supabase
     .from("guideline_versions")
     .select("guideline_id")
     .eq("id", session.guideline_version_id)
     .maybeSingle();
+  if (versionError) {
+    logServerError("documents.revalidation_target_lookup_failed", versionError, {
+      upload_session_id: parsed.data.uploadSessionId,
+      correlation_id: correlationId,
+    });
+  }
   if (version) revalidatePath(`/knowledge/guidelines/${version.guideline_id}`);
 
   return {

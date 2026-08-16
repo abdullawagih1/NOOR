@@ -63,7 +63,12 @@ def make_extraction_processor(
     def process(job: ClaimedJob, heartbeat: Callable[[], None]) -> ProcessingOutcome:
         try:
             source_doc = client.get_source_document(job.source_document_id)
-        except OrchestrationError as exc:
+        except OrchestrationError:
+            logger.exception(
+                "source document read failed job_id=%s source_document_id=%s",
+                job.job_id,
+                job.source_document_id,
+            )
             return ProcessingOutcome(
                 kind="retryable_failure",
                 error_code="source_object_missing",
@@ -197,7 +202,12 @@ def make_extraction_processor(
                 },
             )
         except ExtractionError as exc:
-            logger.warning("extraction failed job_id=%s error_code=%s", job.job_id, exc.error_code)
+            # exc_info keeps the chained OrchestrationError/pipeline cause:
+            # error_code alone cannot distinguish a malformed PDF from an
+            # RPC outage once the safe message is all that is persisted.
+            logger.warning(
+                "extraction failed job_id=%s error_code=%s", job.job_id, exc.error_code, exc_info=True
+            )
             if extraction_run_id is not None:
                 try:
                     client.fail_extraction_run(

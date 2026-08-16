@@ -177,11 +177,12 @@ export async function listGuidelines(
     } else {
       // Filtering by a non-active status requires checking each guideline's
       // versions directly (not just the current_active_version_id pointer).
-      const { data: matchingVersions } = await supabase
+      const { data: matchingVersions, error: matchingVersionsError } = await supabase
         .from("guideline_versions")
         .select("guideline_id")
         .eq("lifecycle_status", filters.lifecycleStatus)
         .eq("organization_id", organizationId);
+      if (matchingVersionsError) throw matchingVersionsError;
       const matchingGuidelineIds = new Set((matchingVersions ?? []).map((v) => v.guideline_id));
       result = result.filter((g) => matchingGuidelineIds.has(g.id));
     }

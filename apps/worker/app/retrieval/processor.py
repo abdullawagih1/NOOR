@@ -46,6 +46,7 @@ def make_retrieval_evaluation_processor(
                     error_class="dataset_not_frozen",
                     error_message_safe="the evaluation dataset is no longer frozen",
                 )
+            logger.exception("evaluation job context read failed job_id=%s", job.job_id)
             return ProcessingOutcome(
                 kind="retryable_failure",
                 error_code="evaluation_job_context_not_found",
@@ -68,6 +69,9 @@ def make_retrieval_evaluation_processor(
         try:
             judgment_rows = client.get_relevance_judgments(dataset_id)
         except OrchestrationError:
+            logger.exception(
+                "relevance judgment read failed job_id=%s dataset_id=%s", job.job_id, dataset_id
+            )
             return ProcessingOutcome(
                 kind="retryable_failure",
                 error_code="evaluation_job_context_not_found",
@@ -147,7 +151,7 @@ def make_retrieval_evaluation_processor(
             heartbeat()
             upload_evaluation_artifact(supabase_url=supabase_url, service_role_key=service_role_key, outcome=outcome)
         except RetrievalEvaluationError as exc:
-            logger.warning("retrieval evaluation failed job_id=%s error_code=%s", job.job_id, exc.error_code)
+            logger.warning("retrieval evaluation failed job_id=%s error_code=%s", job.job_id, exc.error_code, exc_info=True)
             try:
                 client.fail_retrieval_evaluation_run(
                     run_id, job.job_id, worker_instance_id, job.lease_token,
@@ -179,6 +183,9 @@ def make_retrieval_evaluation_processor(
                 correlation_id=job.correlation_id,
             )
         except OrchestrationError:
+            logger.exception(
+                "evaluation run finalization failed job_id=%s run_id=%s", job.job_id, run_id
+            )
             try:
                 client.fail_retrieval_evaluation_run(
                     run_id, job.job_id, worker_instance_id, job.lease_token,

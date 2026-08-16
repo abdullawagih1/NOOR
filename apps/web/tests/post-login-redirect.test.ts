@@ -29,6 +29,7 @@ const NO_WORKSPACE_PERMISSION = { kind: "authorized" as const, permissionKeys: [
 const NO_MEMBERSHIP = { kind: "no_active_membership" as const };
 const NO_PROFILE = { kind: "no_profile" as const };
 const UNAUTHENTICATED = { kind: "unauthenticated" as const };
+const RESOLUTION_FAILED = { kind: "resolution_failed" as const };
 
 check("successful login with no requested path resolves to the authorized default workspace", () => {
   assert.equal(resolvePostLoginDestination(undefined, CLINICIAN), "/clinician");
@@ -80,8 +81,14 @@ check("unauthenticated access never resolves to a workspace", () => {
   assert.equal(resolvePostLoginDestination(undefined, UNAUTHENTICATED), "/access-denied");
 });
 
+check("a failed membership resolution is never treated as authorized", () => {
+  assert.equal(resolvePostLoginDestination(undefined, RESOLUTION_FAILED), "/access-denied");
+  assert.equal(resolvePostLoginDestination("/admin", RESOLUTION_FAILED), "/access-denied");
+  assert.equal(resolvePostLoginDestination("/clinician", RESOLUTION_FAILED), "/access-denied");
+});
+
 check("resolvePostLoginDestination never returns the public landing page", () => {
-  const allAccessStates = [CLINICIAN, ADMIN, NO_WORKSPACE_PERMISSION, NO_MEMBERSHIP, NO_PROFILE, UNAUTHENTICATED];
+  const allAccessStates = [CLINICIAN, ADMIN, NO_WORKSPACE_PERMISSION, NO_MEMBERSHIP, NO_PROFILE, UNAUTHENTICATED, RESOLUTION_FAILED];
   const allRequestedPaths = [undefined, "", "/", "/admin", "/clinician", "https://evil.example", "//evil.example"];
   for (const access of allAccessStates) {
     for (const requestedPath of allRequestedPaths) {

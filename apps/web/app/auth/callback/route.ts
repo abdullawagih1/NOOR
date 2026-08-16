@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { sanitizeNextPath, resolvePostLoginDestination } from "@/lib/auth/redirect";
 import { getAuthenticatedContext, toPostLoginAccess } from "@/lib/auth/context";
+import { logServerError } from "@/lib/observability/log";
 
 /**
  * Exchanges a Supabase auth code (magic link, email confirmation, password
@@ -22,10 +23,23 @@ export async function GET(request: NextRequest) {
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) {
+    if (error) {
+      // The caller still gets the same deliberately generic message (an
+      // expired link and a broken Auth service must not be
+      // distinguishable from outside), but the cause is no longer lost.
+      logServerError("auth.code_exchange_failed", error);
+    } else {
       const access = await getAuthenticatedContext();
-      const destination = resolvePostLoginDestination(next, toPostLoginAccess(access));
-      return NextResponse.redirect(`${origin}${destination}`);
+      if (access.kind !== "resolution_failed") {
+        const destination = resolvePostLoginDestination(next, toPostLoginAccess(access));
+        return NextResponse.redirect(`${origin}${destination}`);
+      }
+      // Membership resolution failed (already logged) — the session is
+      // valid, so send the caller back to /login to retry rather than to
+      // /access-denied, which would assert a denial that was never made.
+      return NextResponse.redirect(
+        `${origin}/login?error=${encodeURIComponent("Sign-in could not be completed. Try again.")}`
+      );
     }
   }
 

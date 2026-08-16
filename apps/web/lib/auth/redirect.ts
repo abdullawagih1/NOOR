@@ -80,7 +80,7 @@ function matchWorkspaceRoute(path: string): { prefix: string; permission: Permis
  * Supabase-backed resolver and stays trivially unit-testable.
  */
 export interface PostLoginAccess {
-  readonly kind: "unauthenticated" | "no_profile" | "no_active_membership" | "authorized";
+  readonly kind: "unauthenticated" | "resolution_failed" | "no_profile" | "no_active_membership" | "authorized";
   readonly permissionKeys?: readonly string[];
 }
 
@@ -110,6 +110,14 @@ export interface PostLoginAccess {
  *   3. `/access-denied` — no active membership, no profile, or (for a
  *      request with no specific path) a membership whose role grants
  *      no workspace-access permission at all.
+ *
+ * A `resolution_failed` access (membership resolution itself errored)
+ * is never treated as authorized here, so it can only ever resolve to
+ * an explicitly requested non-workspace path or `/access-denied` — it
+ * never silently picks a workspace on the strength of an unknown
+ * permission set. Callers that can fail loudly instead (see
+ * `requireActiveMembership`) should do so rather than routing through
+ * this function.
  *
  * Never returns "/" — an authenticated caller with a real destination
  * is never sent back to the public landing page by this function.

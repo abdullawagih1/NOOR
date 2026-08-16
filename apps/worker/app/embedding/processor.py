@@ -55,6 +55,7 @@ def make_embedding_processor(
                     error_class="embedding_input_not_ready",
                     error_message_safe="this document is not embedding-ready",
                 )
+            logger.exception("embedding job context read failed job_id=%s", job.job_id)
             return ProcessingOutcome(
                 kind="retryable_failure",
                 error_code="embedding_internal_error",
@@ -127,6 +128,7 @@ def make_embedding_processor(
                 correlation_id=job.correlation_id,
             )
         except OrchestrationError:
+            logger.exception("embedding run creation failed job_id=%s", job.job_id)
             return ProcessingOutcome(
                 kind="retryable_failure",
                 error_code="database_finalization_failed",
@@ -170,6 +172,11 @@ def make_embedding_processor(
                     correlation_id=job.correlation_id,
                 )
             except OrchestrationError as exc:
+                logger.exception(
+                    "chunk embedding persistence failed job_id=%s embedding_run_id=%s",
+                    job.job_id,
+                    embedding_run_id,
+                )
                 message = str(exc).lower()
                 code = "embedding_dimension_mismatch" if "dimension" in message else "embedding_persistence_failed"
                 return _fail(client, job, worker_instance_id, embedding_run_id, EmbeddingError(code, "could not persist a chunk embedding"))
@@ -224,6 +231,11 @@ def make_embedding_processor(
                 correlation_id=job.correlation_id,
             )
         except OrchestrationError:
+            logger.exception(
+                "embedding run finalization failed job_id=%s embedding_run_id=%s",
+                job.job_id,
+                embedding_run_id,
+            )
             return _fail(client, job, worker_instance_id, embedding_run_id, EmbeddingError("database_finalization_failed", "could not finalize the embedding run"))
 
         return ProcessingOutcome(
@@ -242,7 +254,7 @@ def make_embedding_processor(
 
 
 def _fail(client: OrchestrationClient, job: ClaimedJob, worker_instance_id: str, embedding_run_id: uuid.UUID, exc: EmbeddingError) -> ProcessingOutcome:
-    logger.warning("embedding failed job_id=%s embedding_run_id=%s error_code=%s", job.job_id, embedding_run_id, exc.error_code)
+    logger.warning("embedding failed job_id=%s embedding_run_id=%s error_code=%s", job.job_id, embedding_run_id, exc.error_code, exc_info=True)
     try:
         client.fail_document_embedding_run(
             job.job_id, worker_instance_id, job.lease_token, embedding_run_id,

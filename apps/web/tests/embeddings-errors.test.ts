@@ -33,6 +33,11 @@ check("maps embedding_configuration_not_approved", () => {
   assert.equal(result.code, "embedding_configuration_not_approved");
 });
 
+check("maps get_approved_embedding_configuration()'s prose form of the same condition", () => {
+  const result = toEmbeddingError({ message: "no approved embedding configuration exists" });
+  assert.equal(result.code, "embedding_configuration_not_approved");
+});
+
 check("maps reason-required rejection", () => {
   const result = toEmbeddingError({ message: "cancelling an embedding run requires a reason" });
   assert.equal(result.code, "reason_required");
