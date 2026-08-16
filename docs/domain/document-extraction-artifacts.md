@@ -17,7 +17,7 @@ fields under a different name).
 {
   "schema_version": "1.0",
   "source": { "source_document_id": "...", "source_sha256": "...", "source_size_bytes": 12345 },
-  "pipeline": { "pipeline_version": "pdf-text-v1", "configuration_version": "1", "extractor_name": "pypdf", "extractor_version": "6.14.2" },
+  "pipeline": { "pipeline_version": "pdf-text-v1", "configuration_version": "1", "extractor_name": "pypdf", "extractor_version": "6.15.0" },
   "document": { "page_count": 10, "metadata": {} },
   "metrics": { "pages_with_text": 9, "blank_pages": 1, "suspected_scanned_pages": 0, "total_characters": 40000, "total_words": 7000, "rotated_page_count": 0, "average_characters_per_page": 4000.0, "minimum_characters_on_nonblank_page": 3200, "maximum_characters_on_page": 4800 },
   "warnings": [],

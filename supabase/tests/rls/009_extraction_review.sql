@@ -152,7 +152,7 @@ begin
     perform start_document_processing_job(v_job_id, 'noor-worker-review-test', v_token);
 
     select * into v_run from create_document_extraction_run(
-      v_job_id, 'noor-worker-review-test', v_token, v_sha, 1000, 'pdf-text-v1', '1', 'pypdf', '6.14.2', gen_random_uuid()
+      v_job_id, 'noor-worker-review-test', v_token, v_sha, 1000, 'pdf-text-v1', '1', 'pypdf', '6.15.0', gen_random_uuid()
     );
 
     v_page_count := 3;
@@ -223,7 +223,7 @@ begin
   perform start_document_processing_job(v_job_id, 'noor-worker-review-test', v_token);
 
   select * into v_run from create_document_extraction_run(
-    v_job_id, 'noor-worker-review-test', v_token, repeat('e', 63) || '7', 1000, 'pdf-text-v1', '1', 'pypdf', '6.14.2', gen_random_uuid()
+    v_job_id, 'noor-worker-review-test', v_token, repeat('e', 63) || '7', 1000, 'pdf-text-v1', '1', 'pypdf', '6.15.0', gen_random_uuid()
   );
   perform test_fixture_set('run_running_id', v_run.out_extraction_run_id);
   raise notice 'FIXTURE READY: run 7 left running (never finalized)';

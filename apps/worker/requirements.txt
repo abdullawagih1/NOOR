@@ -1,12 +1,22 @@
-fastapi==0.115.0
+fastapi==0.141.1
+# starlette is FastAPI's ASGI foundation, pinned explicitly (rather than left
+# to FastAPI's range) because its own advisories — Host header validation /
+# request URL poisoning, request path validation, form limits and multipart
+# resource exhaustion (PYSEC-2026-161, -248, -249, -1941, -1943) — are patched
+# in 1.6.0. Keep this pin in step with the fastapi pin above.
+starlette==1.6.0
 uvicorn[standard]==0.30.6
 pydantic==2.9.2
 pydantic-settings==2.6.1
 httpx==0.27.2
-pytest==8.3.3
+pytest==9.0.3
 
 # Deterministic PDF extraction (Sprint 1.2B) — see ADR 0010.
-pypdf==6.14.2
+# 6.15.0 patches PYSEC-2026-3655 / PYSEC-2026-3656 (unbounded memory and
+# runtime on crafted /ToUnicode streams and CID font width ranges), both
+# reachable from operator-uploaded guideline PDFs. PDF_EXTRACTOR_VERSION in
+# app/pdf_extraction/config.py must match this pin exactly.
+pypdf==6.15.0
 
 # Fixture generation only (apps/worker/tests/fixtures/pdf/generate_fixtures.py).
 # Never imported by app/pdf_extraction/* or any test's assertions — the

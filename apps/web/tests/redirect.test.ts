@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { sanitizeNextPath } from "../lib/auth/redirect";
+import { sanitizeNextPath, sanitizeRouteId } from "../lib/auth/redirect";
 
 let failures = 0;
 
@@ -69,6 +69,36 @@ check("LX-1.3: encoded-slash and mixed-encoding tricks resolve same-origin, neve
 check("LX-1.3: a malformed URI sequence never throws, always fails closed", () => {
   assert.equal(sanitizeNextPath("/%"), "/%");
   assert.equal(sanitizeNextPath("/%zz"), "/%zz");
+});
+
+check("sanitizeRouteId keeps real UUIDs (the only shape these route ids ever have)", () => {
+  assert.equal(
+    sanitizeRouteId("3f4a9d2c-1b7e-4c58-9a0d-6e2f8b5c1d34"),
+    "3f4a9d2c-1b7e-4c58-9a0d-6e2f8b5c1d34",
+  );
+  assert.equal(
+    sanitizeRouteId("3F4A9D2C-1B7E-4C58-9A0D-6E2F8B5C1D34"),
+    "3F4A9D2C-1B7E-4C58-9A0D-6E2F8B5C1D34",
+  );
+});
+
+check("sanitizeRouteId drops anything that could reshape the interpolated redirect path", () => {
+  for (const attack of [
+    "",
+    null,
+    undefined,
+    "../../admin",
+    "..%2f..%2fadmin",
+    "3f4a9d2c-1b7e-4c58-9a0d-6e2f8b5c1d34/../../admin",
+    "3f4a9d2c-1b7e-4c58-9a0d-6e2f8b5c1d34?next=/admin",
+    "3f4a9d2c-1b7e-4c58-9a0d-6e2f8b5c1d34#/admin",
+    "\\evil.example",
+    "//evil.example",
+    "https://evil.example",
+    "not-a-uuid",
+  ]) {
+    assert.equal(sanitizeRouteId(attack), "", `expected "" for ${JSON.stringify(attack)}`);
+  }
 });
 
 if (failures > 0) {

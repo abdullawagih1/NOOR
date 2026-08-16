@@ -1,5 +1,28 @@
 # Changelog
 
+## [Unreleased] — Security audit remediation (August 2026)
+
+A defensive review of the tree for hardcoded secrets, SQL injection,
+unvalidated input, insecure dependencies, permissive CORS, exposed debug
+endpoints and missing authentication checks. Full findings, including
+the classes that needed no change, in
+`docs/security/codebase-security-audit-2026-08.md`.
+
+### Fixed
+
+* All 4 high and 2 moderate `npm audit` findings — vulnerable `postcss`, `nanoid`, `sharp` and `esbuild`/`tsx` copies — cleared without the `next@16` major upgrade `npm audit fix --force` proposed, via workspace bumps plus root `overrides`.
+* `pypdf` 6.14.2 → 6.15.0, patching PYSEC-2026-3655/-3656 (unbounded memory and runtime on crafted `/ToUnicode` streams and CID font width ranges) — reachable from operator-uploaded guideline PDFs. `PDF_EXTRACTOR_VERSION`, the extraction tests and the SQL identity fixtures move with the pin, per ADR 0010.
+* `fastapi` 0.115.0 → 0.141.1 with an explicit `starlette==1.6.0` pin, patching PYSEC-2026-161/-248/-249/-1941/-1943 (Host validation, request path validation, form limits, multipart resource exhaustion) in the worker's ASGI layer.
+* `apps/web/lib/auth/redirect.ts::sanitizeRouteId()` — workspace server actions interpolated form-supplied ids straight into the path they then `redirect()` to; those ids are now constrained to the UUID shape they always have, so a caller cannot reshape a same-origin destination with traversal or query/fragment characters.
+
+### Changed
+
+* `pytest` 8.3.3 → 9.0.3 (PYSEC-2026-1845, test tooling only).
+
+### Added
+
+* `docs/security/codebase-security-audit-2026-08.md` and new `sanitizeRouteId` regression cases in `apps/web/tests/redirect.test.ts`.
+
 ## [Unreleased] — LX-1.3: Production Hardening, Reliability, Accessibility, SEO, Performance, and Launch Readiness
 
 The final technical hardening gate before a possible LX-1.4 launch.

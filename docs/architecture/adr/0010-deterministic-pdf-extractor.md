@@ -6,7 +6,7 @@
 ## Decision
 
 Noor's first (and, this sprint, only) PDF text-extraction engine is
-**`pypdf` 6.14.2**, pure-Python, BSD-3-Clause licensed.
+**`pypdf` 6.15.0**, pure-Python, BSD-3-Clause licensed.
 
 ## Candidates considered
 
@@ -41,7 +41,7 @@ This gives a clean, distinguishable exception for each of the
 
 ## Exact version and license
 
-* **Package:** `pypdf==6.14.2` (pinned in `apps/worker/requirements.txt`).
+* **Package:** `pypdf==6.15.0` (pinned in `apps/worker/requirements.txt`).
 * **License:** BSD-3-Clause — commercially unencumbered, no network-use
   disclosure obligation.
 * **`reportlab==4.2.5`** (BSD-style license) is a **test/fixture-generation
@@ -72,7 +72,7 @@ This gives a clean, distinguishable exception for each of the
 
 ## Determinism expectations
 
-Given the identical source bytes, `pypdf==6.14.2` produces identical
+Given the identical source bytes, `pypdf==6.15.0` produces identical
 `extract_text()`/`rotation`/`mediabox` output on every call — it performs
 no network I/O, no randomization, and no non-deterministic ordering
 internally. The one non-deterministic-*looking* surface is

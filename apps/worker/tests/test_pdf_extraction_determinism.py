@@ -17,7 +17,7 @@ FIXTURES_DIR = Path(__file__).parent / "fixtures" / "pdf"
 
 
 def _extract_and_build_artifact(fixture_name: str):
-    extractor = PyPdfExtractor("6.14.2")
+    extractor = PyPdfExtractor("6.15.0")
     configuration = ExtractionConfiguration()
     result = extractor.extract(FIXTURES_DIR / fixture_name, configuration=configuration)
     artifact = build_canonical_artifact(

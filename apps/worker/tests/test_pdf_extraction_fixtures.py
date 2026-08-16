@@ -19,7 +19,7 @@ FIXTURES_DIR = Path(__file__).parent / "fixtures" / "pdf"
 
 @pytest.fixture
 def extractor() -> PyPdfExtractor:
-    return PyPdfExtractor("6.14.2")
+    return PyPdfExtractor("6.15.0")
 
 
 @pytest.fixture

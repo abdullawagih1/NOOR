@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/auth/context";
 import { PERMISSIONS } from "@/lib/auth/permissions";
+import { sanitizeRouteId } from "@/lib/auth/redirect";
 import { toExtractionReviewError, ExtractionReviewError } from "@/lib/extraction-review/errors";
 import {
   findingCreateSchema,
@@ -41,7 +42,7 @@ function reviewDetailPath(reviewId: string): string {
 export async function createExtractionReviewAction(formData: FormData): Promise<void> {
   await requirePermission(PERMISSIONS.GUIDELINE_EXTRACTION_REVIEWS_CREATE);
   const extractionRunId = text(formData, "extractionRunId");
-  const guidelineId = text(formData, "guidelineId");
+  const guidelineId = sanitizeRouteId(text(formData, "guidelineId"));
   const returnTo = guidelineId ? `/knowledge/guidelines/${guidelineId}` : REVIEW_QUEUE_PATH;
 
   const supabase = await createClient();
@@ -79,7 +80,7 @@ export async function assignExtractionReviewerAction(formData: FormData): Promis
 
 export async function claimExtractionReviewAction(formData: FormData): Promise<void> {
   await requirePermission(PERMISSIONS.GUIDELINE_EXTRACTION_REVIEWS_REVIEW);
-  const reviewId = text(formData, "reviewId");
+  const reviewId = sanitizeRouteId(text(formData, "reviewId"));
   const returnTo = reviewDetailPath(reviewId);
 
   const supabase = await createClient();
@@ -92,7 +93,7 @@ export async function claimExtractionReviewAction(formData: FormData): Promise<v
 
 export async function startExtractionReviewAction(formData: FormData): Promise<void> {
   await requirePermission(PERMISSIONS.GUIDELINE_EXTRACTION_REVIEWS_REVIEW);
-  const reviewId = text(formData, "reviewId");
+  const reviewId = sanitizeRouteId(text(formData, "reviewId"));
   const returnTo = reviewDetailPath(reviewId);
 
   const supabase = await createClient();
@@ -162,7 +163,7 @@ export async function createExtractionFindingAction(formData: FormData): Promise
 
 export async function updateExtractionFindingStatusAction(formData: FormData): Promise<void> {
   await requirePermission(PERMISSIONS.GUIDELINE_EXTRACTION_FINDINGS_RESOLVE);
-  const reviewId = text(formData, "reviewId");
+  const reviewId = sanitizeRouteId(text(formData, "reviewId"));
   const parsed = findingStatusUpdateSchema.safeParse({
     findingId: text(formData, "findingId"),
     status: text(formData, "status"),

@@ -141,7 +141,7 @@ declare r record;
 begin
   select * into r from create_document_extraction_run(
     fx('job_id'), 'noor-worker-extract-test', fxt('lease_token'),
-    fxt('source_sha256'), 1000, 'pdf-text-v1', '1', 'pypdf', '6.14.2', gen_random_uuid()
+    fxt('source_sha256'), 1000, 'pdf-text-v1', '1', 'pypdf', '6.15.0', gen_random_uuid()
   );
   if r.out_extraction_run_id is null or r.out_reused <> false or r.out_status <> 'running' then
     raise exception 'TEST 1 FAILED: expected a fresh running run, got %', row_to_json(r);
@@ -163,7 +163,7 @@ begin
   begin
     perform create_document_extraction_run(
       fx('job_id'), 'noor-worker-extract-test', fxt('lease_token'),
-      repeat('f', 64), 1000, 'pdf-text-v1', '1', 'pypdf', '6.14.2', gen_random_uuid()
+      repeat('f', 64), 1000, 'pdf-text-v1', '1', 'pypdf', '6.15.0', gen_random_uuid()
     );
   exception when others then
     v_failed := true;
@@ -188,7 +188,7 @@ begin
   begin
     perform create_document_extraction_run(
       fx('job_id'), 'someone-else', 'wrong-token',
-      fxt('source_sha256'), 1000, 'pdf-text-v1', '1', 'pypdf', '6.14.2', gen_random_uuid()
+      fxt('source_sha256'), 1000, 'pdf-text-v1', '1', 'pypdf', '6.15.0', gen_random_uuid()
     );
   exception when others then
     v_failed := true;
@@ -215,7 +215,7 @@ declare v_count int;
 begin
   select * into r from create_document_extraction_run(
     fx('job_id'), 'noor-worker-extract-test', fxt('lease_token'),
-    fxt('source_sha256'), 1000, 'pdf-text-v1', '1', 'pypdf', '6.14.2', gen_random_uuid()
+    fxt('source_sha256'), 1000, 'pdf-text-v1', '1', 'pypdf', '6.15.0', gen_random_uuid()
   );
   if r.out_reused <> false then
     raise exception 'TEST 4 FAILED: a still-running run was reported as reused';
@@ -226,7 +226,7 @@ begin
   select count(*) into v_count from document_extraction_runs
     where organization_id = r.out_organization_id and source_sha256 = fxt('source_sha256')
       and pipeline_version = 'pdf-text-v1' and configuration_version = '1'
-      and extractor_name = 'pypdf' and extractor_version = '6.14.2';
+      and extractor_name = 'pypdf' and extractor_version = '6.15.0';
   if v_count <> 1 then
     raise exception 'TEST 4 FAILED: expected exactly 1 row at this identity while running, found %', v_count;
   end if;
@@ -325,7 +325,7 @@ declare r record;
 begin
   select * into r from create_document_extraction_run(
     fx('job_id'), 'noor-worker-extract-test', fxt('lease_token'),
-    fxt('source_sha256'), 1000, 'pdf-text-v1', '1', 'pypdf', '6.14.2', gen_random_uuid()
+    fxt('source_sha256'), 1000, 'pdf-text-v1', '1', 'pypdf', '6.15.0', gen_random_uuid()
   );
   if r.out_reused <> true or r.out_extraction_run_id <> fx('run_id') or r.out_status <> 'succeeded' then
     raise exception 'TEST 9 FAILED: expected the existing succeeded run to be reused, got %', row_to_json(r);
@@ -351,7 +351,7 @@ begin
       pipeline_version, configuration_version, extractor_name, extractor_version, status
     ) values (
       v_org, v_doc, fx('job_id'), fxt('source_sha256'), 1000,
-      'pdf-text-v1', '1', 'pypdf', '6.14.2', 'succeeded'
+      'pdf-text-v1', '1', 'pypdf', '6.15.0', 'succeeded'
     );
   exception when unique_violation then
     v_failed := true;
@@ -431,7 +431,7 @@ begin
   -- already terminal from TEST 7 onward).
   select * into r from create_document_extraction_run(
     fx('job_id'), 'noor-worker-extract-test', fxt('lease_token'),
-    fxt('source_sha256'), 1000, 'pdf-text-v1', '2', 'pypdf', '6.14.2', gen_random_uuid()
+    fxt('source_sha256'), 1000, 'pdf-text-v1', '2', 'pypdf', '6.15.0', gen_random_uuid()
   );
   if r.out_reused then
     raise exception 'TEST 14 SETUP FAILED: expected a fresh run for configuration_version=2, got reused';
@@ -516,7 +516,7 @@ declare v_failed boolean := false;
 begin
   set local role authenticated;
   begin
-    perform create_document_extraction_run(fx('job_id'), 'x', 'y', fxt('source_sha256'), 1000, 'pdf-text-v1', '1', 'pypdf', '6.14.2');
+    perform create_document_extraction_run(fx('job_id'), 'x', 'y', fxt('source_sha256'), 1000, 'pdf-text-v1', '1', 'pypdf', '6.15.0');
   exception when insufficient_privilege then
     v_failed := true;
   end;
@@ -579,7 +579,7 @@ begin
 
   select * into r1 from create_document_extraction_run(
     fx('job2_id'), 'noor-worker-extract-test-attempt1', v_token1,
-    fxt('source2_sha256'), 1000, 'pdf-text-v1', '1', 'pypdf', '6.14.2', gen_random_uuid()
+    fxt('source2_sha256'), 1000, 'pdf-text-v1', '1', 'pypdf', '6.15.0', gen_random_uuid()
   );
   perform test_fixture_set('stale_run_id', r1.out_extraction_run_id);
 
@@ -607,7 +607,7 @@ declare v_stale_status text;
 begin
   select * into r2 from create_document_extraction_run(
     fx('job2_id'), 'noor-worker-extract-test-attempt2', 'attempt2-token',
-    fxt('source2_sha256'), 1000, 'pdf-text-v1', '1', 'pypdf', '6.14.2', gen_random_uuid()
+    fxt('source2_sha256'), 1000, 'pdf-text-v1', '1', 'pypdf', '6.15.0', gen_random_uuid()
   );
 
   if r2.out_reused <> false then
