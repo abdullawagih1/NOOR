@@ -28,7 +28,14 @@ export function toEmbeddingError(error: PostgrestErrorLike): EmbeddingError {
   if (raw.includes("embedding_input_not_ready")) {
     return new EmbeddingError("This document does not have a succeeded, accepted chunking run yet — it is not ready for embedding.", "embedding_input_not_ready");
   }
-  if (raw.includes("embedding_configuration_not_approved")) {
+  // get_approved_embedding_configuration() raises the prose form
+  // ("no approved embedding configuration exists", migration 0016 §529);
+  // the token form comes from the job-creation functions. Both are the
+  // same condition and must not fall through to "unknown".
+  if (
+    raw.includes("embedding_configuration_not_approved") ||
+    raw.includes("no approved embedding configuration exists")
+  ) {
     return new EmbeddingError("No approved embedding configuration exists. Contact an administrator.", "embedding_configuration_not_approved");
   }
   if (raw.includes("cancelling an embedding run requires a reason") || raw.includes("requires a reason")) {

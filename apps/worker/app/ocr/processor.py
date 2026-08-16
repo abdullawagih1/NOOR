@@ -98,6 +98,7 @@ def make_ocr_processor(
         try:
             ocr_context = client.get_ocr_job_context(job.job_id)
         except OrchestrationError:
+            logger.exception("OCR job context read failed job_id=%s", job.job_id)
             return ProcessingOutcome(
                 kind="retryable_failure",
                 error_code="ocr_request_page_not_found",
@@ -108,6 +109,11 @@ def make_ocr_processor(
         try:
             source_doc = client.get_source_document(job.source_document_id)
         except OrchestrationError:
+            logger.exception(
+                "source document read failed job_id=%s source_document_id=%s",
+                job.job_id,
+                job.source_document_id,
+            )
             return ProcessingOutcome(
                 kind="retryable_failure",
                 error_code="source_object_missing",
@@ -235,7 +241,7 @@ def make_ocr_processor(
                 },
             )
         except OcrError as exc:
-            logger.warning("OCR failed job_id=%s error_code=%s", job.job_id, exc.error_code)
+            logger.warning("OCR failed job_id=%s error_code=%s", job.job_id, exc.error_code, exc_info=True)
             if ocr_run_id is not None:
                 try:
                     client.fail_ocr_run(

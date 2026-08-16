@@ -15,10 +15,16 @@ import type { PublicLandingCta } from "./PublicLandingCta";
  * (their workspace, or /access-denied): the same destination reached
  * by clicking "Sign in" while already authenticated, so the two paths
  * never disagree.
+ *
+ * A membership resolution that actually failed is the one case that
+ * falls back to the unauthenticated CTA: this is a PUBLIC page that
+ * must still render, and /login re-resolves the destination (loudly,
+ * via requireActiveMembership, once the caller is inside) instead of
+ * this page guessing at /access-denied on the strength of an error.
  */
 export async function resolveLandingCta(): Promise<PublicLandingCta> {
   const access = await getAuthenticatedContext();
-  if (access.kind === "unauthenticated") {
+  if (access.kind === "unauthenticated" || access.kind === "resolution_failed") {
     return { href: "/login", label: "Sign in" };
   }
   return {

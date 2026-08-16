@@ -24,7 +24,10 @@ export function OcrSourcePagePanel({ extractionRunId, pageNumber }: { extraction
       const msUntilExpiry = new Date(access.expiresAt).getTime() - Date.now();
       if (refreshTimer.current) clearTimeout(refreshTimer.current);
       refreshTimer.current = setTimeout(fetchSignedUrl, Math.max(msUntilExpiry - 30_000, 10_000));
-    } catch {
+    } catch (err) {
+      // See SourcePdfPanel: generic copy for the reviewer, real cause kept
+      // for whoever has to explain why the page would not load.
+      console.error("[ocr-review] source access request failed", err);
       setError("Could not load the source document. It may have expired — try refreshing.");
     }
   }, [extractionRunId]);

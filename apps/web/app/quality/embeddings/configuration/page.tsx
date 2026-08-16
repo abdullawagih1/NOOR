@@ -2,6 +2,8 @@ import Link from "next/link";
 import { requirePermission } from "@/lib/auth/context";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { getApprovedEmbeddingConfiguration } from "@/lib/embeddings/queries";
+import { toEmbeddingError } from "@/lib/embeddings/errors";
+import { logServerError } from "@/lib/observability/log";
 import { PageHeader, Card, Section, Alert, Badge } from "@noor/ui";
 
 export const dynamic = "force-dynamic";
@@ -13,8 +15,20 @@ export default async function ApprovedEmbeddingConfigurationPage() {
   let loadError: string | null = null;
   try {
     configuration = await getApprovedEmbeddingConfiguration();
-  } catch {
-    loadError = "No approved embedding configuration exists. Contact an administrator.";
+  } catch (error) {
+    // Only the RPC's own "no approved configuration" outcome may be
+    // reported as such — a permission denial or a database failure is a
+    // different fact and previously rendered as an administrative gap that
+    // did not exist.
+    const mapped = toEmbeddingError(error as { code?: string; message?: string });
+    if (mapped.code === "embedding_configuration_not_approved") {
+      loadError = mapped.message;
+    } else {
+      logServerError("embeddings.approved_configuration_read_failed", error, {
+        mapped_code: mapped.code,
+      });
+      loadError = "The approved embedding configuration could not be loaded. Try again shortly.";
+    }
   }
 
   return (

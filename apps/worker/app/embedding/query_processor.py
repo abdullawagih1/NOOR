@@ -49,6 +49,7 @@ def make_query_embedding_processor(
                     error_class="query_embedding_dataset_not_frozen",
                     error_message_safe="the evaluation dataset is no longer frozen",
                 )
+            logger.exception("query embedding job context read failed job_id=%s", job.job_id)
             return ProcessingOutcome(
                 kind="retryable_failure",
                 error_code="embedding_internal_error",
@@ -123,6 +124,9 @@ def make_query_embedding_processor(
                     correlation_id=job.correlation_id,
                 )
             except OrchestrationError:
+                logger.exception(
+                    "query embedding persistence failed job_id=%s query_id=%s", job.job_id, query_id
+                )
                 return ProcessingOutcome(
                     kind="retryable_failure",
                     error_code="database_finalization_failed",
@@ -138,6 +142,7 @@ def make_query_embedding_processor(
                 {"query_count": succeeded_count}, correlation_id=job.correlation_id,
             )
         except OrchestrationError:
+            logger.exception("query embedding job completion failed job_id=%s", job.job_id)
             return ProcessingOutcome(
                 kind="retryable_failure",
                 error_code="database_finalization_failed",
@@ -154,7 +159,7 @@ def make_query_embedding_processor(
 
 
 def _terminal_or_retryable(exc: EmbeddingError) -> ProcessingOutcome:
-    logger.warning("query embedding failed error_code=%s", exc.error_code)
+    logger.warning("query embedding failed error_code=%s", exc.error_code, exc_info=True)
     return ProcessingOutcome(
         kind="retryable_failure" if exc.retryable else "terminal_failure",
         error_code=exc.error_code,

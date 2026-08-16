@@ -23,9 +23,12 @@ export default async function LoginPage({
   // caller with an active `error`/`notice` query param (e.g. mid
   // password-reset) is not skipped, since those states are only ever
   // reached without a session in the first place.
+  // A `resolution_failed` access is not skipped either: the destination
+  // it would resolve to is unknown, so the form stays available rather
+  // than bouncing the caller to /access-denied over a failed read.
   if (!params.error && !params.notice) {
     const access = await getAuthenticatedContext();
-    if (access.kind !== "unauthenticated") {
+    if (access.kind !== "unauthenticated" && access.kind !== "resolution_failed") {
       redirect(resolvePostLoginDestination(next, toPostLoginAccess(access)));
     }
   }

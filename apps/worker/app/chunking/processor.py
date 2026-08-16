@@ -51,6 +51,7 @@ def make_chunking_processor(
                     error_class="document_not_chunking_eligible",
                     error_message_safe="this document is not chunking-eligible",
                 )
+            logger.exception("chunking job context read failed job_id=%s", job.job_id)
             return ProcessingOutcome(
                 kind="retryable_failure",
                 error_code="chunking_job_context_not_found",
@@ -69,6 +70,11 @@ def make_chunking_processor(
         try:
             source_doc = client.get_source_document(job.source_document_id)
         except OrchestrationError:
+            logger.exception(
+                "source document read failed job_id=%s source_document_id=%s",
+                job.job_id,
+                job.source_document_id,
+            )
             return ProcessingOutcome(
                 kind="retryable_failure",
                 error_code="chunking_job_context_not_found",
@@ -114,6 +120,7 @@ def make_chunking_processor(
                     error_class="document_not_chunking_eligible",
                     error_message_safe="this document is no longer chunking-eligible",
                 )
+            logger.exception("chunking run creation failed job_id=%s", job.job_id)
             return ProcessingOutcome(
                 kind="retryable_failure",
                 error_code="database_finalization_failed",
@@ -156,7 +163,7 @@ def make_chunking_processor(
             heartbeat()
             upload_chunking_artifact(supabase_url=supabase_url, service_role_key=service_role_key, outcome=outcome)
         except ChunkingError as exc:
-            logger.warning("chunking failed job_id=%s error_code=%s", job.job_id, exc.error_code)
+            logger.warning("chunking failed job_id=%s error_code=%s", job.job_id, exc.error_code, exc_info=True)
             try:
                 client.fail_chunking_run(
                     chunking_run_id, job.job_id, worker_instance_id, job.lease_token,
@@ -188,6 +195,11 @@ def make_chunking_processor(
                 correlation_id=job.correlation_id,
             )
         except OrchestrationError:
+            logger.exception(
+                "chunking run finalization failed job_id=%s chunking_run_id=%s",
+                job.job_id,
+                chunking_run_id,
+            )
             try:
                 client.fail_chunking_run(
                     chunking_run_id, job.job_id, worker_instance_id, job.lease_token,
